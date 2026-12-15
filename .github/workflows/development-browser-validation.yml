@@ -42,6 +42,26 @@ jobs:
                 assert.equal(bytes.readUInt32BE(20),h);
                 console.log('PASS PNG',mode,w,h);
               }
+              await page.selectOption('#viewSelect','detail');
+              await page.waitForSelector('#playerCard.detail27');
+              assert.equal(await page.locator('#playerCard .outlook27').count(),1);
+              assert.equal(await page.locator('#layout27').isDisabled(),true);
+              await page.screenshot({path:'detail.png',fullPage:true});
+              await page.selectOption('#viewSelect','cards');
+              await page.waitForSelector('#playerCard.social27');
+              assert.equal(await page.locator('#playerCard .outlook27').count(),0);
+              await page.selectOption('#layout27','landscape');
+              await page.locator('#playerCard').screenshot({path:'social.png'});
+              await page.selectOption('#viewSelect','batch');
+              await page.selectOption('#batchSize','10');
+              const zip=page.waitForEvent('download',{timeout:180000});
+              await page.click('#zipBtn');
+              const z=await zip;
+              const zb=require('fs').readFileSync(await z.path());
+              assert.equal(zb.readUInt32LE(0),0x04034b50);
+              assert.match(await page.locator('#status').textContent(),/10\/10 cards/);
+              console.log('PASS detailed view, social view and 10-card ZIP');
+              await page.selectOption('#viewSelect','cards');
               await page.selectOption('#typeSelect','Pitchers');
               await page.waitForFunction(()=>document.querySelector('#playerCard .mast27')?.textContent.includes('PITCHER'),{},{timeout:60000});
               await page.setViewportSize({width:390,height:844});
@@ -56,4 +76,7 @@ jobs:
         if: always()
         with:
           name: mobile-preview
-          path: mobile.png
+          path: |
+            mobile.png
+            detail.png
+            social.png
