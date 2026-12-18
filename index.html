@@ -552,6 +552,26 @@
 .card27.social27[data-layout="portrait"] .analysis27 .historyPanel27 {grid-column:1/-1}
 .card27.social27[data-layout="portrait"] .analysis27 svg {height:132px}
 
+
+/* Keep compact portrait groups readable without hiding metric rows. */
+.card27.social27[data-layout="portrait"] .compactGrid .hasDonut27 {
+  display:grid;grid-template-columns:90px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+}
+.card27.social27[data-layout="portrait"] .hasDonut27 .panelTitle {grid-column:1/-1}
+.card27.social27[data-layout="portrait"] .hasDonut27 .donut27 {align-items:center;padding:0 0 0 8px}
+.card27.social27[data-layout="portrait"] .hasDonut27 .donut27 svg {width:78px;height:78px}
+.card27.social27[data-layout="portrait"] .hasDonut27 .metricRow {grid-template-columns:minmax(0,1fr) 54px minmax(45px,30%);gap:5px}
+.card27.social27[data-layout="portrait"] .hasDonut27 .metricName {font-size:18px}
+.card27.social27[data-layout="square"] {--base:19px;--photo:154px}
+.card27.social27[data-layout="square"] .hero .name {font-size:44px}
+.card27.social27[data-layout="square"] .summaryGrid .summaryCell {min-height:89px}
+.card27.social27[data-layout="square"] .rank27 .summaryCell {min-height:81px}
+.card27.social27[data-layout="square"] .analysis27 svg {height:130px}
+.card27.social27 .analysis27 li {margin:8px 0}
+.card27.social27 .analysis27 .positive27,.card27.social27 .analysis27 .negative27 {font-size:18px}
+.card27.social27 .analysis27 .muted27 {font-size:15px}
+.stage:has(.social27) {justify-content:safe center}
+
 </style>
 </head>
 <body>
@@ -726,6 +746,7 @@ function prepareSocial27(card,p,pitch){
     const body=document.createElement("div");body.className="metricBody27";
     const donut=panel.querySelector(".donut27");
     if(donut){
+      panel.classList.add("hasDonut27");
       const v=Math.max(0,Math.min(100,Number(p["Contact%"])));
       const circumference=2*Math.PI*40;
       donut.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="'+esc27(p["Contact%"])+' percent '+(pitch?'contact allowed':'contact')+'"><circle cx="50" cy="50" r="40" fill="#14253c" stroke="#33455e" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="#779bc6" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(circumference*v/100)+' '+circumference+'" transform="rotate(-90 50 50)"/><text x="50" y="50" fill="#fff" font-size="20" text-anchor="middle" font-weight="bold">'+esc27(p["Contact%"])+'%</text><text x="50" y="64" fill="#c0cce0" font-size="9" text-anchor="middle" font-weight="bold">'+(pitch?'ALLOWED':'CONTACT')+'</text></svg>';
@@ -740,12 +761,22 @@ function prepareSocial27(card,p,pitch){
   concerns.prepend(heading);analysis.insertBefore(concerns,history);
   history.classList.add("historyPanel27");
   const comparable=history27.filter(r=>r.PlayerID===p.PlayerID&&r["Model Version"]==="2026-original"&&!r["Date Review"]&&num2027(r["Final Score"])&&/^\d{4}-\d{2}-\d{2}$/.test(r["Snapshot Date"])).sort((a,b)=>a["Snapshot Date"].localeCompare(b["Snapshot Date"]));
-  if(comparable.length>1){
-    const delta=Number(comparable.at(-1)["Final Score"])-Number(comparable[0]["Final Score"]);
-    const color=delta<0?'#e77b84':delta>0?'#70cba1':'#779bc6';
-    history.querySelector("polyline")?.setAttribute("stroke",color);
-    history.querySelectorAll("circle").forEach(c=>c.setAttribute("fill",color));
-  }
+  if(comparable.length>1)history.dataset.series=JSON.stringify(comparable.map(r=>[r["Snapshot Date"],Number(r["Final Score"])]));
+}
+
+
+function updateSocialChart27(card,mode){
+  const history=card.querySelector(".historyPanel27");
+  if(!history?.dataset.series)return;
+  const series=JSON.parse(history.dataset.series),values=series.map(r=>r[1]),dates=series.map(r=>Date.parse(r[0]));
+  const delta=values.at(-1)-values[0],lo=Math.min(...values),hi=Math.max(...values);
+  const color=delta<0?'#e77b84':delta>0?'#70cba1':'#779bc6';
+  const width=mode==="portrait"?850:mode==="square"?390:460,height=125,left=42,right=width-12,top=17,bottom=96;
+  const dt=Math.max(dates.at(-1)-dates[0],1);
+  const pts=values.map((v,i)=>[left+(right-left)*(dates[i]-dates[0])/dt,hi===lo?(top+bottom)/2:bottom-(bottom-top)*(v-lo)/(hi-lo)]);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" width="100%" role="img" aria-label="Historical model scores"><line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="#53647b"/><text x="0" y="'+(top+4)+'" fill="#bac8da" font-size="12">'+hi.toFixed(1)+'</text>'+(hi!==lo?'<text x="0" y="'+(bottom+4)+'" fill="#bac8da" font-size="12">'+lo.toFixed(1)+'</text>':'')+'<polyline points="'+pts.map(x=>x.join(",")).join(" ")+'" stroke="'+color+'" stroke-width="3" fill="none"/>'+pts.map(x=>'<circle cx="'+x[0]+'" cy="'+x[1]+'" r="3.5" fill="'+color+'"/>').join("")+'<text x="'+left+'" y="117" fill="#bac8da" font-size="12">'+series[0][0]+'</text><text x="'+right+'" y="117" text-anchor="end" fill="#bac8da" font-size="12">'+series.at(-1)[0]+'</text></svg>';
+  history.querySelector("svg")?.remove();
+  history.querySelector(".panelTitle").insertAdjacentHTML("afterend",svg);
 }
 
 async function loadHistory27(){try{const res=await fetch(BASE_SHEET+encodeURIComponent("Score History"));if(!res.ok)throw Error("History unavailable");const rows=parseCSV(await res.text()),headers=rows.shift();history27=rows.map(r=>Object.fromEntries(headers.map((h,i)=>[cleanHeader(h),r[i]||""])));if(filteredPlayers.length&&!exporting27)renderCurrentView();}catch(e){console.warn("History unavailable",e);}}
@@ -755,7 +786,7 @@ document.addEventListener("DOMContentLoaded",loadHistory27);
       return [...list].sort((a,b)=>(n(b['Final Score']) ?? -999) - (n(a['Final Score']) ?? -999));
     }
 
-    function applyLayout27(){const card=document.getElementById("playerCard");if(!card)return;const mode=card.classList.contains("detail27")?"detail":document.getElementById("layout27").value;card.dataset.layout=mode;for(const grid of card.querySelectorAll(".summaryGrid,.compactGrid,.rank27")){grid.style.setProperty("--items",Math.max(1,grid.children.length));if(!grid.children.length)grid.hidden=true;}const panels=card.querySelectorAll(".analysis27");for(const panel of panels){panel.style.setProperty("--items",Math.max(1,panel.children.length));}const stage=card.parentElement; if(stage)stage.style.setProperty("--card-preview-width",mode==="portrait"?"864px":mode==="square"?"1080px":"1440px");}
+    function applyLayout27(){const card=document.getElementById("playerCard");if(!card)return;const mode=card.classList.contains("detail27")?"detail":document.getElementById("layout27").value;card.dataset.layout=mode;if(mode!=="detail")updateSocialChart27(card,mode);for(const grid of card.querySelectorAll(".summaryGrid,.compactGrid,.rank27")){grid.style.setProperty("--items",Math.max(1,grid.children.length));if(!grid.children.length)grid.hidden=true;}const panels=card.querySelectorAll(".analysis27");for(const panel of panels){panel.style.setProperty("--items",Math.max(1,panel.children.length));}const stage=card.parentElement; if(stage)stage.style.setProperty("--card-preview-width",mode==="portrait"?"864px":mode==="square"?"1080px":"1440px");}
 document.getElementById("layout27").addEventListener("change",()=>{if(!exporting27)applyLayout27();});
 function renderCurrentView(){
       const view = document.getElementById('viewSelect').value;
@@ -977,7 +1008,7 @@ function renderCurrentView(){
     let exporting27=false;
     function exportName27(p,mode){return ("BravesStatsFarm-"+parseRankName(safe(p.Name)).clean+"-"+currentType+"-"+mode).replace(/[^a-zA-Z0-9_-]+/g,"-")+".png";}
     async function readyImages27(card){await Promise.all([...card.querySelectorAll("img")].map(async img=>{for(let i=0;i<5&&img.isConnected;i++){const src=img.src;try{await Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error("Image timeout")),5000))]);if(img.naturalWidth&&img.src===src)return;}catch(e){if(img.src===src&&img.isConnected){if(img.dataset.photoList&&typeof photoFallback==="function")photoFallback(img);else throw Error("An image could not be loaded for export.");}}}if(img.isConnected&&!img.naturalWidth)throw Error("An image could not be loaded for export.");}));}
-    async function capture27(card,mode){if(document.fonts)await document.fonts.ready;await readyImages27(card);const box=card.getBoundingClientRect();const social=!!mode&&card.classList.contains("social27");const w=Math.ceil(social?box.width:Math.max(card.scrollWidth,box.width)),h=Math.ceil(social?box.height:Math.max(card.scrollHeight,box.height));if(social&&(card.scrollWidth>w+2||card.scrollHeight>h+2))throw Error("Card content exceeds the selected layout. Try another layout.");if(!w||!h)throw Error("Card has no measurable dimensions.");const size=exportSizes27[mode];const scale=size?Math.max(1,Math.min(3,Math.max(size[0]/w,size[1]/h)*1.5)):Math.min(2,Math.sqrt(24000000/(w*h)));const raw=await html2canvas(card,{scale,backgroundColor:"#0b1527",useCORS:true,allowTaint:false,width:w,height:h,windowWidth:Math.max(document.documentElement.clientWidth,w),imageTimeout:15000,logging:false});if(!size)return raw;const out=document.createElement("canvas");[out.width,out.height]=size;const ctx=out.getContext("2d");ctx.fillStyle="#0b1527";ctx.fillRect(0,0,...size);const fit=Math.min(size[0]/raw.width,size[1]/raw.height);const dw=raw.width*fit,dh=raw.height*fit;ctx.imageSmoothingQuality="high";ctx.drawImage(raw,(size[0]-dw)/2,(size[1]-dh)/2,dw,dh);raw.width=raw.height=1;return out;}
+    async function capture27(card,mode){if(document.fonts)await document.fonts.ready;await readyImages27(card);const box=card.getBoundingClientRect();const social=!!mode&&card.classList.contains("social27");const w=Math.ceil(social?box.width:Math.max(card.scrollWidth,box.width)),h=Math.ceil(social?box.height:Math.max(card.scrollHeight,box.height));if(social&&(card.scrollWidth>w+2||card.scrollHeight>h+2||[...card.querySelectorAll(".compactGrid .panel,.analysis27 .panel")].some(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)))throw Error("Card content exceeds the selected layout. Try another layout.");if(!w||!h)throw Error("Card has no measurable dimensions.");const size=exportSizes27[mode];const scale=size?Math.max(1,Math.min(3,Math.max(size[0]/w,size[1]/h)*1.5)):Math.min(2,Math.sqrt(24000000/(w*h)));const raw=await html2canvas(card,{scale,backgroundColor:"#0b1527",useCORS:true,allowTaint:false,width:w,height:h,windowWidth:Math.max(document.documentElement.clientWidth,w),imageTimeout:15000,logging:false});if(!size)return raw;const out=document.createElement("canvas");[out.width,out.height]=size;const ctx=out.getContext("2d");ctx.fillStyle="#0b1527";ctx.fillRect(0,0,...size);const fit=Math.min(size[0]/raw.width,size[1]/raw.height);const dw=raw.width*fit,dh=raw.height*fit;ctx.imageSmoothingQuality="high";ctx.drawImage(raw,(size[0]-dw)/2,(size[1]-dh)/2,dw,dh);raw.width=raw.height=1;return out;}
     function pngBlob27(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG encoding failed")),"image/png"));}
     function download27(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
     async function exportPNG(){if(exporting27)return;const card=document.getElementById("playerCard")||document.getElementById("rankingsBoard")||document.getElementById("compareBoard")||document.getElementById("batchBoard");if(!card){setStatus("Generate a card or board first.");return;}exporting27=true;document.getElementById("pngBtn").disabled=true;try{const mode=card.id==="playerCard"&&!card.classList.contains("detail27")?document.getElementById("layout27").value:null;const p=filteredPlayers[Number(document.getElementById("playerSelect").value||0)];setStatus("Rendering PNG…");const canvas=await capture27(card,mode);const name=mode&&p?exportName27(p,mode):"BravesStatsFarm-"+card.id+".png";download27(await pngBlob27(canvas),name);setStatus("PNG prepared: "+canvas.width+" × "+canvas.height+" pixels.");}catch(e){setStatus("Export failed: "+e.message);}finally{exporting27=false;document.getElementById("pngBtn").disabled=false;}}
