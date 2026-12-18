@@ -33,7 +33,7 @@ jobs:
                       document.querySelector('#layout27').value=mode;
                       render2027({...p,HeadshotURL:'',CustomPhotoURL:'',MLBAIMD:'',MLBAMID:''},currentType==='Pitchers',false);
                       const card=document.querySelector('#playerCard');
-                      const clipped=[...card.querySelectorAll('.compactGrid .panel,.analysis27 .panel,.metricBody27,.metricRow,.hero,.rank27,.summaryGrid,.footer')].filter(x=>x.scrollHeight>x.clientHeight+2||x.scrollWidth>x.clientWidth+2);
+                      const clipped=[...card.querySelectorAll('.compactGrid .panel,.analysis27 .panel,.metricBody27,.metricRow,.hero,.rank27,.summaryGrid,.summaryCell,.footer')].filter(x=>x.scrollHeight>x.clientHeight+2||x.scrollWidth>x.clientWidth+2);
                       if(card.scrollHeight>card.clientHeight+2||card.scrollWidth>card.clientWidth+2||clipped.length)errors.push([p.Name,mode,clipped.map(x=>[x.className,x.scrollHeight,x.clientHeight,x.scrollWidth,x.clientWidth])]);
                     }
                   }
@@ -44,6 +44,29 @@ jobs:
                 assert.deepEqual(issues,[]);
                 console.log('PASS all player layout bounds');
               };
+              const validatePositionRanks=async(pitch)=>{
+                const result=await page.evaluate(pitch=>{
+                  const p=filteredPlayers[0];
+                  const checks=[];
+                  for(const detail of [false,true]){
+                    for(const mode of ['landscape','square','portrait']){
+                      document.querySelector('#layout27').value=mode;
+                      const sample={...p,Position:pitch?'SP':'OF',PositionRank:'2'};
+                      render2027(sample,pitch,detail);
+                      let c=document.querySelector('#playerCard');
+                      const rank=c.querySelector('.positionRank27');
+                      checks.push({rank:rank?.querySelector('.v')?.textContent,position:rank?.querySelector('.s')?.textContent,model:c.querySelector('.rank27')?.textContent.includes('#'+p.ModelRank),hasScenario:!!c.querySelector('.scenario27'),clipped:!detail&&[...c.querySelectorAll('.summaryCell,.compactGrid .panel,.analysis27 .panel')].some(x=>x.scrollHeight>x.clientHeight+2||x.scrollWidth>x.clientWidth+2)});
+                      render2027({...sample,PositionRank:''},pitch,detail);
+                      if(document.querySelector('.positionRank27 .v')?.textContent!=='Not set')throw Error('Missing manual-rank state');
+                    }
+                  }
+                  renderCurrentView();
+                  return checks;
+                },pitch);
+                assert.ok(result.every(x=>x.rank==='#2'&&x.position===(pitch?'SP':'OF')&&x.model&&!x.clipped),JSON.stringify(result));
+                assert.equal(result.filter(x=>x.hasScenario).length,pitch?3:0);
+                console.log('PASS populated and blank manual positional ranks in both views, all formats',pitch?'pitchers':'hitters');
+              };
               page.on('pageerror',e=>{errors.push(e.message);console.log('PAGE ERROR',e.message)});
               page.on('console',m=>console.log('BROWSER',m.type(),m.text()));
               page.on('requestfailed',r=>console.log('REQUEST FAILED',r.url(),r.failure()));
@@ -52,6 +75,7 @@ jobs:
               try{await page.waitForSelector('#playerCard',{timeout:30000});}catch(e){console.log('STATUS',await page.locator('#status').textContent());await page.screenshot({path:'mobile.png'});throw e; }
               await page.locator('#playerSearch').fill('Clohisy');
               await page.waitForFunction(()=>document.querySelector('#playerCard .name')?.textContent.toUpperCase().includes('CLOHISY'));
+              await validatePositionRanks(false);
               for(const [mode,w,h] of [['landscape',1800,1200],['square',1080,1080],['portrait',1080,1350]]){
                 await page.selectOption('#layout27',mode);
                 assert.equal(await page.locator('#playerCard').getAttribute('data-layout'),mode);
@@ -71,6 +95,8 @@ jobs:
               await page.selectOption('#viewSelect','detail');
               await page.waitForSelector('#playerCard.detail27');
               assert.equal(await page.locator('#playerCard .outlook27').count(),1);
+              assert.ok(await page.locator('#playerCard .donut27 svg').count());
+              assert.ok(await page.locator('#playerCard .positionRank27').count());
               assert.equal(await page.locator('#layout27').isDisabled(),true);
               await page.screenshot({path:'detail.png',fullPage:true});
               await page.selectOption('#viewSelect','cards');
@@ -92,6 +118,7 @@ jobs:
               await page.selectOption('#viewSelect','cards');
               await page.selectOption('#typeSelect','Pitchers');
               await page.waitForFunction(()=>document.querySelector('#playerCard .mast27')?.textContent.includes('PITCHER'),{},{timeout:60000});
+              await validatePositionRanks(true);
               for(const [mode,w,h] of [['landscape',1800,1200],['square',1080,1080],['portrait',1080,1350]]){
                 await page.selectOption('#layout27',mode);
                 const download=page.waitForEvent('download',{timeout:60000});
