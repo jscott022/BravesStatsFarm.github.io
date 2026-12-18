@@ -31,6 +31,8 @@ jobs:
               page.on('response',r=>{if(r.url().includes('gviz'))console.log('SHEET HTTP',r.status(),r.url())});
               await page.goto('http://localhost:8765/index.html');
               try{await page.waitForSelector('#playerCard',{timeout:30000});}catch(e){console.log('STATUS',await page.locator('#status').textContent());await page.screenshot({path:'mobile.png'});throw e; }
+              await page.locator('#playerSearch').fill('Clohisy');
+              await page.waitForFunction(()=>document.querySelector('#playerCard .name')?.textContent.includes('CLOHISY'));
               for(const [mode,w,h] of [['landscape',1800,1200],['square',1080,1080],['portrait',1080,1350]]){
                 await page.selectOption('#layout27',mode);
                 assert.equal(await page.locator('#playerCard').getAttribute('data-layout'),mode);
@@ -40,7 +42,12 @@ jobs:
                 const bytes=require('fs').readFileSync(await d.path());
                 assert.equal(bytes.readUInt32BE(16),w);
                 assert.equal(bytes.readUInt32BE(20),h);
-                console.log('PASS PNG',mode,w,h);
+                require('fs').writeFileSync('hitter-'+mode+'.png',bytes);
+                const dimensions=await page.locator('#playerCard').evaluate(el=>({w:el.offsetWidth,h:el.offsetHeight,sw:el.scrollWidth,sh:el.scrollHeight,border:getComputedStyle(el).borderWidth}));
+                assert.equal(dimensions.w*h,dimensions.h*w);
+                assert.equal(dimensions.border,'0px');
+                assert.ok(dimensions.sw<=dimensions.w+2&&dimensions.sh<=dimensions.h+2,JSON.stringify(dimensions));
+                console.log('PASS PNG',mode,w,h,dimensions);
               }
               await page.selectOption('#viewSelect','detail');
               await page.waitForSelector('#playerCard.detail27');
@@ -52,6 +59,7 @@ jobs:
               assert.equal(await page.locator('#playerCard .outlook27').count(),0);
               await page.selectOption('#layout27','landscape');
               await page.locator('#playerCard').screenshot({path:'social.png'});
+              await page.locator('#playerSearch').fill('');
               await page.selectOption('#viewSelect','batch');
               await page.selectOption('#batchSize','10');
               const zip=page.waitForEvent('download',{timeout:180000});
@@ -64,6 +72,17 @@ jobs:
               await page.selectOption('#viewSelect','cards');
               await page.selectOption('#typeSelect','Pitchers');
               await page.waitForFunction(()=>document.querySelector('#playerCard .mast27')?.textContent.includes('PITCHER'),{},{timeout:60000});
+              for(const [mode,w,h] of [['landscape',1800,1200],['square',1080,1080],['portrait',1080,1350]]){
+                await page.selectOption('#layout27',mode);
+                const download=page.waitForEvent('download',{timeout:60000});
+                await page.click('#pngBtn');
+                const d=await download;
+                const bytes=require('fs').readFileSync(await d.path());
+                assert.equal(bytes.readUInt32BE(16),w);
+                assert.equal(bytes.readUInt32BE(20),h);
+                require('fs').writeFileSync('pitcher-'+mode+'.png',bytes);
+                console.log('PASS PITCHER PNG',mode,w,h);
+              }
               await page.setViewportSize({width:390,height:844});
               await page.selectOption('#layout27','portrait');
               await page.screenshot({path:'mobile.png'});
@@ -80,3 +99,5 @@ jobs:
             mobile.png
             detail.png
             social.png
+            hitter-*.png
+            pitcher-*.png
