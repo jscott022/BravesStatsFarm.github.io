@@ -98,6 +98,15 @@ jobs:
               assert.ok(await page.locator('#playerCard .donut27 svg').count());
               assert.ok(await page.locator('#playerCard .positionRank27').count());
               assert.equal(await page.locator('#layout27').isDisabled(),true);
+              const detailedDownload=page.waitForEvent('download',{timeout:60000});
+              await page.click('#pngBtn');
+              const dd=await detailedDownload;
+              const detailBytes=require('fs').readFileSync(await dd.path());
+              assert.ok(detailBytes.readUInt32BE(16)>0&&detailBytes.readUInt32BE(20)>detailBytes.readUInt32BE(16));
+              require('fs').writeFileSync('detail-export.png',detailBytes);
+              const headerFits=await page.locator('#playerCard .hero').evaluate(hero=>hero.querySelector('.headshot').getBoundingClientRect().right<=hero.querySelector('.name').getBoundingClientRect().left);
+              assert.ok(headerFits,'Detailed report headshot overlaps name');
+              console.log('PASS detailed PNG and header geometry');
               await page.screenshot({path:'detail.png',fullPage:true});
               await page.selectOption('#viewSelect','cards');
               await page.waitForSelector('#playerCard.social27');
@@ -146,6 +155,7 @@ jobs:
           path: |
             mobile.png
             detail.png
+            detail-export.png
             social.png
             hitter-*.png
             pitcher-*.png
