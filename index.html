@@ -475,6 +475,103 @@
 .card27[data-layout="portrait"] .analysis27{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
 .card27 [hidden]{display:none!important}
 .card27.detail27{width:min(100%,1000px);max-width:100%;min-width:0}.card27.detail27 .compactGrid{grid-template-columns:1fr}.card27.detail27 .summaryGrid{grid-template-columns:repeat(3,minmax(0,1fr))}.card27.detail27 .analysis27{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}.card27.detail27 .hero{grid-template-columns:minmax(65px,100px) minmax(0,1fr) minmax(80px,145px)}.card27.detail27 .metricRow{grid-template-columns:minmax(0,1fr) 60px minmax(45px,40%)}.card27.social27 .analysis27 ul{font-size:14px}.card27.social27 .analysis27 .panel{padding:10px}.card27.social27 .analysis27 li{margin:2px 0}.card27.detail27 .rank27>*{min-width:90px}.card27.detail27 .scoreBox .v{font-size:clamp(24px,5vw,42px)}
+
+/* 2027 social export: the card itself is exactly the requested aspect ratio. */
+.card27.social27[data-layout] {
+  --edge:22px; --gap:12px; --base:19px; --photo:146px;
+  width:1440px; height:960px; min-height:0; border:0; border-radius:0;
+  box-shadow:none; background:linear-gradient(150deg,#101e32,#081425 65%,#0c192a);
+  display:flex; flex-direction:column; gap:var(--gap); overflow:visible;
+}
+.card27.social27[data-layout]::before {display:none}
+.card27.social27[data-layout="square"] {width:1080px;height:1080px;--edge:18px;--gap:12px;--base:17px;--photo:132px}
+.card27.social27[data-layout="portrait"] {width:1080px;height:1350px;--edge:20px;--gap:12px;--base:20px;--photo:152px}
+.social27 .mast27 {flex-shrink:0;padding:11px var(--edge);font-size:15px;letter-spacing:1.5px;border-bottom:4px solid #ce1432}
+.card27.social27[data-layout] .hero {
+  flex-shrink:0;grid-template-columns:var(--photo) minmax(0,1fr) 220px;
+  padding:0 var(--edge) 10px;gap:18px;border-bottom:1px solid #314158
+}
+.card27.social27[data-layout] .headshot {width:var(--photo);height:var(--photo);border-radius:10px;box-shadow:none}
+.social27 .hero .name {font-size:49px;line-height:1.05;white-space:normal;overflow:visible;text-overflow:clip;letter-spacing:.2px;max-width:none}
+.social27 .hero .subtitle {font-size:18px;margin-top:8px;line-height:1.2}
+.social27 .hero .arch27 {font-size:20px;line-height:1.2;margin:6px 0}
+.social27 .hero .muted27 {font-size:15px}
+.social27 .identityMeta27 {display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px}
+.social27 .identityMeta27 .tierBadge {font-size:14px;line-height:1.1;padding:6px 10px}
+.social27 .scoreBox {padding:12px 8px;border-width:2px;border-radius:12px;box-shadow:none}
+.social27 .scoreBox .k {font-size:15px}
+.card27.social27[data-layout] .scoreBox .v {font-size:61px;line-height:1.05;margin:4px 0}
+.social27 .scoreBox .trendBadge {font-size:12px;margin-top:4px;white-space:normal;line-height:1.25}
+.card27.social27 .rank27,.card27.social27 .summaryGrid {flex-shrink:0;padding:0;margin:0 var(--edge);gap:var(--gap)}
+.social27 .summaryCell {min-height:0;display:flex;flex-direction:column;justify-content:center;padding:8px 6px;border-radius:8px;background:#18283c;border:1px solid #32435a}
+.social27 .summaryCell:first-child,.social27 .summaryCell:last-child {border-radius:8px}
+.social27 .summaryCell .k {font-size:13px;color:#bfd0e5;letter-spacing:.45px;line-height:1.12}
+.social27 .summaryCell .v {font-size:33px;margin-top:3px;line-height:1}
+.social27 .summaryCell .s {font-size:12px;margin-top:3px}
+.social27 .rank27 .summaryCell {min-height:65px;flex-direction:row;align-items:center;gap:10px;flex-wrap:wrap}
+.social27 .rank27 .summaryCell .v {font-size:28px;margin:0}
+.social27 .rank27 .summaryCell .s {margin:0}
+.social27 .summaryGrid .summaryCell {min-height:77px;background:#1c2d44}
+.card27.social27[data-layout] .compactGrid {flex:1 1 auto;min-height:0;gap:var(--gap);padding:0 var(--edge);align-items:stretch}
+.social27 .compactGrid .panel {display:flex;flex-direction:column;min-height:0;border:1px solid #304157;border-radius:10px;background:#0c192c}
+.card27.social27 .panelTitle {flex-shrink:0;background:#a7102a;color:#fff;font-size:16px;letter-spacing:.55px;padding:10px 8px;line-height:1.1}
+.social27 .metricBody27 {display:flex;flex-direction:column;flex:1;min-height:0;padding:4px 12px 6px}
+.card27.social27 .metricRow {flex:1 1 auto;min-height:34px;grid-template-columns:minmax(0,1fr) 62px minmax(58px,37%);gap:8px;padding:6px 0;border-color:#27384e}
+.social27 .metricName {font-size:var(--base);line-height:1.1;color:#d9e4f2;overflow-wrap:normal}
+.social27 .metricVal {font-size:calc(var(--base) + 1px);white-space:nowrap}
+.social27 .barWrap {height:13px;background:#2b3a50}
+.social27 .bar {border-radius:999px}
+.card27.social27 .donut27 {padding:9px 0 1px}
+.social27 .donut27 svg {display:block;width:94px;height:94px}
+.card27.social27 .analysis27 {flex-shrink:0;margin:0 var(--edge);gap:var(--gap);grid-template-columns:1fr 1fr 1.35fr;align-items:stretch}
+.card27.social27 .analysis27 .panel {min-height:0;border:1px solid #304157;background:#0c192c;border-radius:10px;padding:12px}
+.social27 .analysis27 .positive27,.social27 .analysis27 .negative27 {font-size:16px;letter-spacing:.35px}
+.card27.social27 .analysis27 ul {font-size:var(--base);line-height:1.35;margin:8px 0 0;padding-left:19px}
+.card27.social27 .analysis27 li {margin:4px 0}
+.card27.social27 .analysis27 .historyPanel27 {padding:0 10px 8px;display:flex;flex-direction:column}
+.social27 .historyPanel27 .panelTitle {margin:0 -10px 7px}
+.card27.social27 .analysis27 svg {width:100%;height:112px;max-height:none;display:block}
+.card27.social27 .analysis27 .muted27 {font-size:14px;line-height:1.2;margin:4px 0}
+.social27 .footer {flex-shrink:0;padding:8px var(--edge) 10px;border-top:1px solid #314158;font-size:12px;line-height:1.2;gap:8px;flex-wrap:nowrap}
+.social27 .footer>div:last-child {text-align:right}
+.card27.social27[data-layout="square"] .hero,.card27.social27[data-layout="portrait"] .hero {grid-template-columns:var(--photo) minmax(0,1fr) 182px;gap:14px}
+.card27.social27[data-layout="square"] .hero .name,.card27.social27[data-layout="portrait"] .hero .name {font-size:40px}
+.card27.social27[data-layout="square"] .scoreBox .v,.card27.social27[data-layout="portrait"] .scoreBox .v {font-size:50px}
+.card27.social27[data-layout="square"] .rank27 .summaryCell,.card27.social27[data-layout="portrait"] .rank27 .summaryCell {flex-direction:column;gap:3px;padding:8px 5px;min-height:73px}
+.card27.social27[data-layout="square"] .metricRow {grid-template-columns:minmax(0,1fr) 52px minmax(44px,29%);gap:5px}
+.card27.social27[data-layout="square"] .metricBody27 {padding-inline:9px}
+.card27.social27[data-layout="square"] .analysis27 {grid-template-columns:1fr 1fr 1.25fr}
+.card27.social27[data-layout="portrait"] .compactGrid {grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto}
+.card27.social27[data-layout="portrait"] .compactGrid > .panel:last-child:nth-child(3) {grid-column:1/-1}
+.card27.social27[data-layout="portrait"] .compactGrid > .panel:last-child:nth-child(3) .metricBody27 {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;row-gap:0}
+.card27.social27[data-layout="portrait"] .compactGrid > .panel:last-child:nth-child(3) .metricRow {min-height:44px}
+.card27.social27[data-layout="portrait"] .summaryGrid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.card27.social27[data-layout="portrait"] .summaryGrid .summaryCell {min-height:67px}
+.card27.social27[data-layout="portrait"] .rank27 {grid-template-columns:repeat(var(--items,3),minmax(0,1fr))}
+.card27.social27[data-layout="portrait"] .analysis27 {grid-template-columns:1fr 1fr}
+.card27.social27[data-layout="portrait"] .analysis27 .historyPanel27 {grid-column:1/-1}
+.card27.social27[data-layout="portrait"] .analysis27 svg {height:132px}
+
+
+/* Keep compact portrait groups readable without hiding metric rows. */
+.card27.social27[data-layout="portrait"] .compactGrid .hasDonut27 {
+  display:grid;grid-template-columns:90px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);
+}
+.card27.social27[data-layout="portrait"] .hasDonut27 .panelTitle {grid-column:1/-1}
+.card27.social27[data-layout="portrait"] .hasDonut27 .donut27 {align-items:center;padding:0 0 0 8px}
+.card27.social27[data-layout="portrait"] .hasDonut27 .donut27 svg {width:78px;height:78px}
+.card27.social27[data-layout="portrait"] .hasDonut27 .metricRow {grid-template-columns:minmax(0,1fr) 54px minmax(45px,30%);gap:5px}
+.card27.social27[data-layout="portrait"] .hasDonut27 .metricName {font-size:18px}
+.card27.social27[data-layout="square"] {--base:19px;--photo:154px}
+.card27.social27[data-layout="square"] .hero .name {font-size:44px}
+.card27.social27[data-layout="square"] .summaryGrid .summaryCell {min-height:89px}
+.card27.social27[data-layout="square"] .rank27 .summaryCell {min-height:81px}
+.card27.social27[data-layout="square"] .analysis27 svg {height:130px}
+.card27.social27 .analysis27 li {margin:8px 0}
+.card27.social27 .analysis27 .positive27,.card27.social27 .analysis27 .negative27 {font-size:18px}
+.card27.social27 .analysis27 .muted27 {font-size:15px}
+.stage:has(.social27) {justify-content:safe center}
+
 </style>
 </head>
 <body><nav aria-label="Generator version" style="padding:12px 16px;background:#101d30;color:#fff;font:600 15px system-ui;display:flex;gap:16px;align-items:center;flex-wrap:wrap"><span>2027 Generator</span><a href="./2026.html" style="color:#fff;text-decoration:underline">Switch to 2026 Legacy Generator</a></nav>
@@ -637,7 +734,51 @@ function reportList27(v,limit=3){return present2027(v)?'<ul>'+String(v).split(" 
 function details27(p,pitch){const positions=x=>[...new Set(String(x.Position||"").toUpperCase().split(/[,/;|]+/).map(v=>v.trim()).filter(Boolean))];const ranked=players.filter(x=>num2027(x["Final Score"]));const pos=num2027(p["Final Score"])?positions(p).map(k=>{const g=ranked.filter(x=>positions(x).includes(k));return k+" #"+(1+g.filter(x=>Number(x["Final Score"])>Number(p["Final Score"])).length)+"/"+g.length;}).join(" · "):"";const fields=[["Model standing",num2027(p.ModelRank)?p.ModelRank+" of "+ranked.length:""],["Position standing",pos],...["PlayingTimeConfidence","CoreDataCoverage","SupplementalDataCoverage"].map((k,i)=>[["Playing time adequacy","Core coverage","Supplemental coverage"][i],num2027(p[k])?Number(p[k]).toFixed(0)+"%":""]),["Archetype evidence",p.ArchetypeEvidence],["Archetype explanation",p.ArchetypeDescription],["Classification status",p.ArchetypeStatus],["Photo credit",p.PhotoCredit]];const h=history27.filter(r=>r.PlayerID===p.PlayerID&&r["Model Version"]==="2026-original"&&!r["Date Review"]&&num2027(r["Final Score"])).sort((a,b)=>a["Snapshot Date"].localeCompare(b["Snapshot Date"]));if(h.length){const v=h.map(r=>Number(r["Final Score"]));fields.push(["Recorded high / low",Math.max(...v).toFixed(2)+" / "+Math.min(...v).toFixed(2)],["Recorded average",(v.reduce((a,b)=>a+b,0)/v.length).toFixed(2)]);if(v.length>1)fields.push(["Previous recorded score",v.at(-2).toFixed(2)]);}const specs=pitch?[["CSW%",15,50,.2],["K/BB%",5,35,.2],["FIP",5,1.5,.2],["Contact%",85,65,.2],["GB%",25,65,.1],["AgeDiff",4,-8,.1]]:[["AgeDiff",4,-8,.1],["Pull%",30,70,.1],["ISO",.08,.3,.2],["BB/K",.2,1,.2],["Contact%",65,85,.2],["wRC+",50,180,.2]];const sample=p[pitch?"IP":"AB"];let components="Incomplete scoring inputs";if(num2027(sample)&&specs.every(x=>num2027(p[x[0]]))){const i=Number(sample),m=pitch?(i<30?.8:i<100?1:i<150?1.1:1.2):(i<100?.75:i<200?.85:i<300?1:1.1);components=specs.map(([k,l,h,w])=>[label27(k),Math.max(0,Math.min(1,(Number(p[k])-l)/(h-l)))*w*100*m]).sort((a,b)=>b[1]-a[1]).map(([k,v])=>'<p>'+esc27(k)+': '+v.toFixed(2)+' pts</p>').join("")+'<p>Active sample multiplier: '+m.toFixed(2)+'×</p>';}return '<div class="analysis27"><div class="panel"><div class="panelTitle">EVALUATION DETAIL</div>'+fields.filter(x=>present2027(x[1])).map(x=>'<p class="muted27"><strong>'+esc27(x[0])+':</strong> '+esc27(x[1])+'</p>').join("")+'</div><div class="panel"><div class="panelTitle">MODEL SCORE COMPONENTS</div>'+components+'</div></div>';}
 
 function contactDonut27(p,pitch){const v=Math.max(0,Math.min(100,Number(p["Contact%"])));return '<div class="donut27"><div class="qualityDonut" style="background:conic-gradient(#779bc6 0 '+v+'%,#344359 '+v+'% 100%)"><div class="donutInner"><div class="v">'+esc27(p["Contact%"])+'%</div><div class="k">'+(pitch?"Allowed":"Contact")+'</div></div></div></div>';}
-function render2027(p,pitch,detail=document.getElementById("viewSelect").value==="detail"){const headline=pitch?["CSW%","K/BB%","Contact%","FIP","K%","BB%"]:["BB/K","Contact%","ISO","wRC+","BB%","K%"];const rank=[["Personal rank",p.Top60Rank],["Model rank",p.ModelRank],["Position rank",null]].filter(x=>num2027(x[1])).map(x=>'<div class="summaryCell"><div class="k">'+x[0]+'</div><div class="v">#'+esc27(x[1])+'</div></div>');if(num2027(p.EvaluationConfidence))rank.push('<div class="summaryCell"><div class="k">Evaluation confidence</div><div class="v">'+esc27(p.EvaluationConfidence)+'%</div><div class="s">'+esc27(p.ConfidenceTier||"")+'</div></div>');else rank.push('<div class="summaryCell"><div class="k">Evaluation confidence</div><div class="s">Pending'+(pitch?' role assignment':'')+'</div></div>');const groups=statGroups2027[pitch?1:0],total=groups.flatMap(g=>g[1]).length,available=groups.flatMap(g=>g[1]).filter(x=>num2027(p[x[0]])).length;const meta=[p.Level,p.Position,num2027(p.AgeDiff)?'AgeDiff '+p.AgeDiff:'',num2027(p[pitch?'IP':'AB'])?p[pitch?'IP':'AB']+' '+(pitch?'IP':'AB'):''].filter(present2027).map(esc27).join(' · ');const sections=groups.map(([title,stats])=>{const rows=stats.filter(x=>num2027(p[x[0]])).map(([k,min,max,reverse])=>{const width=pctWidth(p[k],min,max,reverse);const sev=pitch?sevPitcher(k,p[k]):sevHitter(k,p[k]);const color=sev===0?'#70cba1':sev===2?'#e77b84':sev===1?'#d7b66c':'#779bc6';const row=barRow(label27(k),esc27(p[k]),width,color);return k==="wRC+"&&!pitch?row.replace('</div></div></div>','</div><span class="baseline27" style="left:38.4615%" title="League-adjusted baseline: 100"></span></div></div>'):row;});return rows.length?'<div class="panel"><div class="panelTitle">'+title+'</div>'+((title==="Contact Skills"||title==="Contact Suppression")&&num2027(p["Contact%"])?contactDonut27(p,pitch):"")+rows.join("")+'</div>':'';}).join("");document.getElementById("cardArea").innerHTML='<div class="card card27 '+(detail?"detail27":"social27")+'" id="playerCard"><div class="mast27">BRAVESSTATSFARM <span>'+(detail?"DETAILED REPORT":"SOCIAL CARD")+' · '+(pitch?'PITCHER':'HITTER')+' REPORT</span></div><div class="hero"><div class="headshot">'+photoMarkup(p)+'</div><div><h1 class="name">'+esc27(parseRankName(safe(p.Name)).clean)+'</h1><div class="subtitle">'+meta+'</div><div class="arch27">'+[p.PrimaryArchetype,p.SecondaryArchetype].filter(present2027).map(esc27).join(' · ')+'</div><div class="muted27">Updated: '+esc27(updatedDisplay(p))+'</div></div><div class="scoreBox"><div class="k">MODEL SCORE</div><div class="v">'+fmt(p["Final Score"],2)+'</div>'+trendBadge(p)+'</div></div><div class="tier27">'+tierBadge(p["Final Score"],pitch?"Pitchers":"Hitters")+'</div><div class="rank27">'+rank.join("")+'</div><div class="summaryGrid">'+headline.filter(k=>num2027(p[k])).map(k=>'<div class="summaryCell"><div class="k">'+label27(k)+'</div><div class="v">'+esc27(p[k])+'</div></div>').join("")+'</div><div class="compactGrid">'+sections+'</div><div class="analysis27"><div class="panel"><div class="positive27">KEY STRENGTHS</div>'+reportList27(p.Strengths,detail?3:2)+'<div class="negative27">KEY CONCERNS</div>'+reportList27(p.Concerns,detail?3:2)+'</div><div class="panel"><div class="panelTitle">SCORE HISTORY</div>'+historyChart27(p)+'</div></div>'+(detail?details27(p,pitch):'')+'<div class="outlook27"><div class="panelTitle">MODEL OUTLOOK</div><p>'+esc27(p["Model Outlook"]||"Not available")+'</p>'+(present2027(p["Conflicting Indicators"])?'<p>Mixed signals: '+esc27(p["Conflicting Indicators"])+'</p>':'')+(present2027(p["Analyst Note"])?'<p>Analyst note: '+esc27(p["Analyst Note"])+'</p>':'')+'</div><div class="footer"><div class="watermark">@BravesStatsFarm</div><div>'+available+'/'+total+' displayed metrics available · '+(!pitch&&num2027(p["wRC+"])?'White marker: wRC+ baseline 100 · ':'')+'Original score model</div></div></div>';if(!detail){const card=document.getElementById("playerCard");card.querySelector(".outlook27")?.remove();}applyLayout27();}
+function render2027(p,pitch,detail=document.getElementById("viewSelect").value==="detail"){const headline=pitch?["CSW%","K/BB%","Contact%","FIP","K%","BB%"]:["BB/K","Contact%","ISO","wRC+","BB%","K%"];const rank=[["Personal rank",p.Top60Rank],["Model rank",p.ModelRank],["Position rank",null]].filter(x=>num2027(x[1])).map(x=>'<div class="summaryCell"><div class="k">'+x[0]+'</div><div class="v">#'+esc27(x[1])+'</div></div>');if(num2027(p.EvaluationConfidence))rank.push('<div class="summaryCell"><div class="k">Evaluation confidence</div><div class="v">'+esc27(p.EvaluationConfidence)+'%</div><div class="s">'+esc27(p.ConfidenceTier||"")+'</div></div>');else rank.push('<div class="summaryCell"><div class="k">Evaluation confidence</div><div class="s">Pending'+(pitch?' role assignment':'')+'</div></div>');const groups=statGroups2027[pitch?1:0],total=groups.flatMap(g=>g[1]).length,available=groups.flatMap(g=>g[1]).filter(x=>num2027(p[x[0]])).length;const meta=[p.Level,p.Position,num2027(p.AgeDiff)?'AgeDiff '+p.AgeDiff:'',num2027(p[pitch?'IP':'AB'])?p[pitch?'IP':'AB']+' '+(pitch?'IP':'AB'):''].filter(present2027).map(esc27).join(' · ');const sections=groups.map(([title,stats])=>{const rows=stats.filter(x=>num2027(p[x[0]])).map(([k,min,max,reverse])=>{const width=pctWidth(p[k],min,max,reverse);const sev=pitch?sevPitcher(k,p[k]):sevHitter(k,p[k]);const color=sev===0?'#70cba1':sev===2?'#e77b84':sev===1?'#d7b66c':'#779bc6';const row=barRow(label27(k),esc27(p[k]),width,color);return k==="wRC+"&&!pitch?row.replace('</div></div></div>','</div><span class="baseline27" style="left:38.4615%" title="League-adjusted baseline: 100"></span></div></div>'):row;});return rows.length?'<div class="panel"><div class="panelTitle">'+title+'</div>'+((title==="Contact Skills"||title==="Contact Suppression")&&num2027(p["Contact%"])?contactDonut27(p,pitch):"")+rows.join("")+'</div>':'';}).join("");document.getElementById("cardArea").innerHTML='<div class="card card27 '+(detail?"detail27":"social27")+'" id="playerCard"><div class="mast27">BRAVESSTATSFARM <span>'+(detail?"DETAILED REPORT":"SOCIAL CARD")+' · '+(pitch?'PITCHER':'HITTER')+' REPORT</span></div><div class="hero"><div class="headshot">'+photoMarkup(p)+'</div><div><h1 class="name">'+esc27(parseRankName(safe(p.Name)).clean)+'</h1><div class="subtitle">'+meta+'</div><div class="arch27">'+[p.PrimaryArchetype,p.SecondaryArchetype].filter(present2027).map(esc27).join(' · ')+'</div><div class="muted27">Updated: '+esc27(updatedDisplay(p))+'</div></div><div class="scoreBox"><div class="k">MODEL SCORE</div><div class="v">'+fmt(p["Final Score"],2)+'</div>'+trendBadge(p)+'</div></div><div class="tier27">'+tierBadge(p["Final Score"],pitch?"Pitchers":"Hitters")+'</div><div class="rank27">'+rank.join("")+'</div><div class="summaryGrid">'+headline.filter(k=>num2027(p[k])).map(k=>'<div class="summaryCell"><div class="k">'+label27(k)+'</div><div class="v">'+esc27(p[k])+'</div></div>').join("")+'</div><div class="compactGrid">'+sections+'</div><div class="analysis27"><div class="panel"><div class="positive27">KEY STRENGTHS</div>'+reportList27(p.Strengths,detail?3:2)+'<div class="negative27">KEY CONCERNS</div>'+reportList27(p.Concerns,detail?3:2)+'</div><div class="panel"><div class="panelTitle">SCORE HISTORY</div>'+historyChart27(p)+'</div></div>'+(detail?details27(p,pitch):'')+'<div class="outlook27"><div class="panelTitle">MODEL OUTLOOK</div><p>'+esc27(p["Model Outlook"]||"Not available")+'</p>'+(present2027(p["Conflicting Indicators"])?'<p>Mixed signals: '+esc27(p["Conflicting Indicators"])+'</p>':'')+(present2027(p["Analyst Note"])?'<p>Analyst note: '+esc27(p["Analyst Note"])+'</p>':'')+'</div><div class="footer"><div class="watermark">@BravesStatsFarm</div><div>'+available+'/'+total+' displayed metrics available · '+(!pitch&&num2027(p["wRC+"])?'White marker: wRC+ baseline 100 · ':'')+'Original score model</div></div></div>';if(!detail){const card=document.getElementById("playerCard");card.querySelector(".outlook27")?.remove();prepareSocial27(card,p,pitch);}applyLayout27();}
+
+function prepareSocial27(card,p,pitch){
+  const identity=card.querySelector(".hero > div:nth-child(2)");
+  const tier=card.querySelector(".tier27");
+  const meta=document.createElement("div");meta.className="identityMeta27";
+  if(tier?.firstElementChild)meta.append(tier.firstElementChild);
+  meta.append(identity.querySelector(".muted27"));identity.append(meta);tier?.remove();
+  for(const panel of card.querySelectorAll(".compactGrid .panel")){
+    const body=document.createElement("div");body.className="metricBody27";
+    const donut=panel.querySelector(".donut27");
+    if(donut){
+      panel.classList.add("hasDonut27");
+      const v=Math.max(0,Math.min(100,Number(p["Contact%"])));
+      const circumference=2*Math.PI*40;
+      donut.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="'+esc27(p["Contact%"])+' percent '+(pitch?'contact allowed':'contact')+'"><circle cx="50" cy="50" r="40" fill="#14253c" stroke="#33455e" stroke-width="9"/><circle cx="50" cy="50" r="40" fill="none" stroke="#779bc6" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+(circumference*v/100)+' '+circumference+'" transform="rotate(-90 50 50)"/><text x="50" y="50" fill="#fff" font-size="20" text-anchor="middle" font-weight="bold">'+esc27(p["Contact%"])+'%</text><text x="50" y="64" fill="#c0cce0" font-size="9" text-anchor="middle" font-weight="bold">'+(pitch?'ALLOWED':'CONTACT')+'</text></svg>';
+    }
+    for(const row of panel.querySelectorAll(".metricRow"))body.append(row);
+    panel.append(body);
+  }
+  const analysis=card.querySelector(".analysis27"), strengths=analysis.firstElementChild, history=analysis.lastElementChild;
+  const concerns=document.createElement("div");concerns.className="panel";
+  const heading=strengths.querySelector(".negative27");
+  while(heading.nextSibling)concerns.append(heading.nextSibling);
+  concerns.prepend(heading);analysis.insertBefore(concerns,history);
+  history.classList.add("historyPanel27");
+  const comparable=history27.filter(r=>r.PlayerID===p.PlayerID&&r["Model Version"]==="2026-original"&&!r["Date Review"]&&num2027(r["Final Score"])&&/^\d{4}-\d{2}-\d{2}$/.test(r["Snapshot Date"])).sort((a,b)=>a["Snapshot Date"].localeCompare(b["Snapshot Date"]));
+  if(comparable.length>1)history.dataset.series=JSON.stringify(comparable.map(r=>[r["Snapshot Date"],Number(r["Final Score"])]));
+}
+
+
+function updateSocialChart27(card,mode){
+  const history=card.querySelector(".historyPanel27");
+  if(!history?.dataset.series)return;
+  const series=JSON.parse(history.dataset.series),values=series.map(r=>r[1]),dates=series.map(r=>Date.parse(r[0]));
+  const delta=values.at(-1)-values[0],lo=Math.min(...values),hi=Math.max(...values);
+  const color=delta<0?'#e77b84':delta>0?'#70cba1':'#779bc6';
+  const width=mode==="portrait"?850:mode==="square"?390:460,height=125,left=42,right=width-12,top=17,bottom=96;
+  const dt=Math.max(dates.at(-1)-dates[0],1);
+  const pts=values.map((v,i)=>[left+(right-left)*(dates[i]-dates[0])/dt,hi===lo?(top+bottom)/2:bottom-(bottom-top)*(v-lo)/(hi-lo)]);
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+width+' '+height+'" width="100%" role="img" aria-label="Historical model scores"><line x1="'+left+'" y1="'+bottom+'" x2="'+right+'" y2="'+bottom+'" stroke="#53647b"/><text x="0" y="'+(top+4)+'" fill="#bac8da" font-size="12">'+hi.toFixed(1)+'</text>'+(hi!==lo?'<text x="0" y="'+(bottom+4)+'" fill="#bac8da" font-size="12">'+lo.toFixed(1)+'</text>':'')+'<polyline points="'+pts.map(x=>x.join(",")).join(" ")+'" stroke="'+color+'" stroke-width="3" fill="none"/>'+pts.map(x=>'<circle cx="'+x[0]+'" cy="'+x[1]+'" r="3.5" fill="'+color+'"/>').join("")+'<text x="'+left+'" y="117" fill="#bac8da" font-size="12">'+series[0][0]+'</text><text x="'+right+'" y="117" text-anchor="end" fill="#bac8da" font-size="12">'+series.at(-1)[0]+'</text></svg>';
+  history.querySelector("svg")?.remove();
+  history.querySelector(".panelTitle").insertAdjacentHTML("afterend",svg);
+}
+
 async function loadHistory27(){try{const res=await fetch(BASE_SHEET+encodeURIComponent("Score History"));if(!res.ok)throw Error("History unavailable");const rows=parseCSV(await res.text()),headers=rows.shift();history27=rows.map(r=>Object.fromEntries(headers.map((h,i)=>[cleanHeader(h),r[i]||""])));if(filteredPlayers.length&&!exporting27)renderCurrentView();}catch(e){console.warn("History unavailable",e);}}
 document.addEventListener("DOMContentLoaded",loadHistory27);
 
@@ -645,7 +786,7 @@ document.addEventListener("DOMContentLoaded",loadHistory27);
       return [...list].sort((a,b)=>(n(b['Final Score']) ?? -999) - (n(a['Final Score']) ?? -999));
     }
 
-    function applyLayout27(){const card=document.getElementById("playerCard");if(!card)return;const mode=card.classList.contains("detail27")?"detail":document.getElementById("layout27").value;card.dataset.layout=mode;for(const grid of card.querySelectorAll(".summaryGrid,.compactGrid,.rank27")){grid.style.setProperty("--items",Math.max(1,grid.children.length));if(!grid.children.length)grid.hidden=true;}const panels=card.querySelectorAll(".analysis27");for(const panel of panels){panel.style.setProperty("--items",Math.max(1,panel.children.length));}const stage=card.parentElement; if(stage)stage.style.setProperty("--card-preview-width",mode==="portrait"?"864px":mode==="square"?"1080px":"1440px");}
+    function applyLayout27(){const card=document.getElementById("playerCard");if(!card)return;const mode=card.classList.contains("detail27")?"detail":document.getElementById("layout27").value;card.dataset.layout=mode;if(mode!=="detail")updateSocialChart27(card,mode);for(const grid of card.querySelectorAll(".summaryGrid,.compactGrid,.rank27")){grid.style.setProperty("--items",Math.max(1,grid.children.length));if(!grid.children.length)grid.hidden=true;}const panels=card.querySelectorAll(".analysis27");for(const panel of panels){panel.style.setProperty("--items",Math.max(1,panel.children.length));}const stage=card.parentElement; if(stage)stage.style.setProperty("--card-preview-width",mode==="portrait"?"864px":mode==="square"?"1080px":"1440px");}
 document.getElementById("layout27").addEventListener("change",()=>{if(!exporting27)applyLayout27();});
 function renderCurrentView(){
       const view = document.getElementById('viewSelect').value;
@@ -867,7 +1008,7 @@ function renderCurrentView(){
     let exporting27=false;
     function exportName27(p,mode){return ("BravesStatsFarm-"+parseRankName(safe(p.Name)).clean+"-"+currentType+"-"+mode).replace(/[^a-zA-Z0-9_-]+/g,"-")+".png";}
     async function readyImages27(card){await Promise.all([...card.querySelectorAll("img")].map(async img=>{for(let i=0;i<5&&img.isConnected;i++){const src=img.src;try{await Promise.race([img.decode(),new Promise((_,reject)=>setTimeout(()=>reject(Error("Image timeout")),5000))]);if(img.naturalWidth&&img.src===src)return;}catch(e){if(img.src===src&&img.isConnected){if(img.dataset.photoList&&typeof photoFallback==="function")photoFallback(img);else throw Error("An image could not be loaded for export.");}}}if(img.isConnected&&!img.naturalWidth)throw Error("An image could not be loaded for export.");}));}
-    async function capture27(card,mode){if(document.fonts)await document.fonts.ready;await readyImages27(card);const w=Math.ceil(Math.max(card.scrollWidth,card.getBoundingClientRect().width)),h=Math.ceil(Math.max(card.scrollHeight,card.getBoundingClientRect().height));if(!w||!h)throw Error("Card has no measurable dimensions.");const size=exportSizes27[mode];const scale=size?Math.max(1,Math.min(3,Math.max(size[0]/w,size[1]/h)*1.5)):Math.min(2,Math.sqrt(24000000/(w*h)));const raw=await html2canvas(card,{scale,backgroundColor:"#0b1527",useCORS:true,allowTaint:false,width:w,height:h,windowWidth:Math.max(document.documentElement.clientWidth,w),imageTimeout:15000,logging:false});if(!size)return raw;const out=document.createElement("canvas");[out.width,out.height]=size;const ctx=out.getContext("2d");ctx.fillStyle="#0b1527";ctx.fillRect(0,0,...size);const fit=Math.min(size[0]/raw.width,size[1]/raw.height);const dw=raw.width*fit,dh=raw.height*fit;ctx.imageSmoothingQuality="high";ctx.drawImage(raw,(size[0]-dw)/2,(size[1]-dh)/2,dw,dh);raw.width=raw.height=1;return out;}
+    async function capture27(card,mode){if(document.fonts)await document.fonts.ready;await readyImages27(card);const box=card.getBoundingClientRect();const social=!!mode&&card.classList.contains("social27");const w=Math.ceil(social?box.width:Math.max(card.scrollWidth,box.width)),h=Math.ceil(social?box.height:Math.max(card.scrollHeight,box.height));if(social&&(card.scrollWidth>w+2||card.scrollHeight>h+2||[...card.querySelectorAll(".compactGrid .panel,.analysis27 .panel")].some(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)))throw Error("Card content exceeds the selected layout. Try another layout.");if(!w||!h)throw Error("Card has no measurable dimensions.");const size=exportSizes27[mode];const scale=size?Math.max(1,Math.min(3,Math.max(size[0]/w,size[1]/h)*1.5)):Math.min(2,Math.sqrt(24000000/(w*h)));const raw=await html2canvas(card,{scale,backgroundColor:"#0b1527",useCORS:true,allowTaint:false,width:w,height:h,windowWidth:Math.max(document.documentElement.clientWidth,w),imageTimeout:15000,logging:false});if(!size)return raw;const out=document.createElement("canvas");[out.width,out.height]=size;const ctx=out.getContext("2d");ctx.fillStyle="#0b1527";ctx.fillRect(0,0,...size);const fit=Math.min(size[0]/raw.width,size[1]/raw.height);const dw=raw.width*fit,dh=raw.height*fit;ctx.imageSmoothingQuality="high";ctx.drawImage(raw,(size[0]-dw)/2,(size[1]-dh)/2,dw,dh);raw.width=raw.height=1;return out;}
     function pngBlob27(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG encoding failed")),"image/png"));}
     function download27(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
     async function exportPNG(){if(exporting27)return;const card=document.getElementById("playerCard")||document.getElementById("rankingsBoard")||document.getElementById("compareBoard")||document.getElementById("batchBoard");if(!card){setStatus("Generate a card or board first.");return;}exporting27=true;document.getElementById("pngBtn").disabled=true;try{const mode=card.id==="playerCard"&&!card.classList.contains("detail27")?document.getElementById("layout27").value:null;const p=filteredPlayers[Number(document.getElementById("playerSelect").value||0)];setStatus("Rendering PNG…");const canvas=await capture27(card,mode);const name=mode&&p?exportName27(p,mode):"BravesStatsFarm-"+card.id+".png";download27(await pngBlob27(canvas),name);setStatus("PNG prepared: "+canvas.width+" × "+canvas.height+" pixels.");}catch(e){setStatus("Export failed: "+e.message);}finally{exporting27=false;document.getElementById("pngBtn").disabled=false;}}
@@ -905,3 +1046,4 @@ document.addEventListener("DOMContentLoaded",()=>{const select=document.getEleme
 </script>
 </body>
 </html>
+
