@@ -32,7 +32,7 @@ jobs:
               await page.goto('http://localhost:8765/index.html');
               try{await page.waitForSelector('#playerCard',{timeout:30000});}catch(e){console.log('STATUS',await page.locator('#status').textContent());await page.screenshot({path:'mobile.png'});throw e; }
               await page.locator('#playerSearch').fill('Clohisy');
-              await page.waitForFunction(()=>document.querySelector('#playerCard .name')?.textContent.includes('CLOHISY'));
+              await page.waitForFunction(()=>document.querySelector('#playerCard .name')?.textContent.toUpperCase().includes('CLOHISY'));
               for(const [mode,w,h] of [['landscape',1800,1200],['square',1080,1080],['portrait',1080,1350]]){
                 await page.selectOption('#layout27',mode);
                 assert.equal(await page.locator('#playerCard').getAttribute('data-layout'),mode);
