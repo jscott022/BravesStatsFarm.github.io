@@ -73,6 +73,63 @@ jobs:
               page.on('response',r=>{if(r.url().includes('gviz'))console.log('SHEET HTTP',r.status(),r.url())});
               await page.goto('http://localhost:8765/index.html');
               try{await page.waitForSelector('#playerCard',{timeout:30000});}catch(e){console.log('STATUS',await page.locator('#status').textContent());await page.screenshot({path:'mobile.png'});throw e; }
+              await page.selectOption('#viewSelect','positionRankings');
+              assert.equal(await page.locator('#positionRankingControls27').isVisible(),true);
+              const catchers=await page.evaluate(()=>players.filter(p=>positionKeys27(p).includes('C')).length);
+              assert.ok(catchers>0,'Expected catcher data in the live workbook');
+              await page.selectOption('#positionRankingSelect27','C');
+              assert.match(await page.locator('#rankingsBoard h1').textContent(),/Catcher Rankings/i);
+              const manual=await page.locator('#rankingsBoard tbody tr').evaluateAll(trs=>trs.map(tr=>tr.cells[0].textContent.trim()));
+              assert.equal(manual.length,catchers);
+              const numericRanks=manual.filter(x=>/^#\d+$/.test(x)).map(x=>Number(x.slice(1)));
+              assert.ok(numericRanks.length>0);
+              assert.deepEqual(numericRanks,[...numericRanks].sort((a,b)=>a-b));
+              assert.equal(await page.locator('#rankingsBoard tbody tr').first().locator('td').nth(0).textContent(),'#'+numericRanks[0]);
+              const positionDownload=page.waitForEvent('download',{timeout:60000});
+              await page.click('#pngBtn');
+              const positionPNG=await positionDownload;
+              assert.match(positionPNG.suggestedFilename(),/C-personal-rankings\.png$/);
+              const positionBytes=require('fs').readFileSync(await positionPNG.path());
+              assert.ok(positionBytes.readUInt32BE(16)>1000&&positionBytes.readUInt32BE(20)>200);
+              require('fs').writeFileSync('catcher-personal.png',positionBytes);
+              await page.selectOption('#positionRankingOrder27','model');
+              const scores=await page.locator('#rankingsBoard tbody tr').evaluateAll(trs=>trs.map(tr=>tr.cells[4].textContent.trim()).filter(x=>x!=='—').map(Number));
+              assert.deepEqual(scores,[...scores].sort((a,b)=>b-a));
+              await page.selectOption('#positionRankingLimit27','10');
+              assert.equal(await page.locator('#rankingsBoard tbody tr').count(),Math.min(catchers,10));
+              await page.selectOption('#positionRankingLimit27','all');
+              await page.locator('#playerSearch').fill('no-player-matches-position-test');
+              assert.match(await page.locator('#rankingsBoard .emptyRank27').textContent(),/No players match/);
+              await page.locator('#playerSearch').fill('');
+              const positionCases=await page.evaluate(()=>{
+                const oldPlayers=players,oldFiltered=filteredPlayers;
+                try {
+                  players=[
+                    {Name:'A',Position:'C/1B',PositionRank:'C #2 / 1B #1','Final Score':'85',Level:'AAA'},
+                    {Name:'B',Position:'C',PositionRank:'C #1','Final Score':'70',Level:'AA'},
+                    {Name:'C',Position:'C',PositionRank:'','Final Score':'85',Level:'AA'},
+                    {Name:'D',Position:'C',PositionRank:'#4','Final Score':'',Level:'A'},
+                    {Name:'E',Position:'1B',PositionRank:'2','Final Score':'90',Level:'AAA'}
+                  ];
+                  filteredPlayers=players;
+                  const personal=positionRankingRows27('C','personal').rows.map(x=>[x.p.Name,x.personal,x.model]);
+                  const model=positionRankingRows27('C','model').rows.map(x=>[x.p.Name,x.personal,x.model]);
+                  const multi=sheetPositionRank27(players[0],'1B');
+                  filteredPlayers=players.filter(p=>p.Level==='AA');
+                  const filtered=positionRankingRows27('C','model').rows.map(x=>[x.p.Name,x.model]);
+                  return {personal,model,multi,filtered};
+                } finally {players=oldPlayers;filteredPlayers=oldFiltered;}
+              });
+              assert.deepEqual(positionCases.personal,[['B',1,3],['A',2,1],['D',4,null],['C',null,1]]);
+              assert.deepEqual(positionCases.model,[['A',2,1],['C',null,1],['B',1,3],['D',4,null]]);
+              assert.equal(positionCases.multi,1);
+              assert.deepEqual(positionCases.filtered,[['C',1],['B',3]]);
+              await page.selectOption('#positionRankingOrder27','personal');
+              await page.selectOption('#viewSelect','rankings');
+              assert.equal(await page.locator('#positionRankingControls27').isVisible(),false);
+              assert.match(await page.locator('#rankingsBoard h1').textContent(),/Top \d+ Hitters/);
+              await page.selectOption('#viewSelect','cards');
+              console.log('PASS live catcher personal/model sorting, position PNG, list length, empty search, ties, multi-position values and filtered ranks');
               await page.locator('#playerSearch').fill('Clohisy');
               await page.waitForFunction(()=>document.querySelector('#playerCard .name')?.textContent.toUpperCase().includes('CLOHISY'));
               await validatePositionRanks(false);
@@ -127,6 +184,10 @@ jobs:
               await page.selectOption('#viewSelect','cards');
               await page.selectOption('#typeSelect','Pitchers');
               await page.waitForFunction(()=>document.querySelector('#playerCard .mast27')?.textContent.includes('PITCHER'),{},{timeout:60000});
+              await page.selectOption('#viewSelect','positionRankings');
+              const assignedPitchers=await page.evaluate(()=>players.some(p=>positionKeys27(p).length));
+              if(!assignedPitchers){assert.match(await page.locator('#rankingsBoard .emptyRank27').textContent(),/No positions are assigned/);assert.ok(await page.locator('#positionRankingSelect27').isDisabled());}
+              await page.selectOption('#viewSelect','cards');
               await validatePositionRanks(true);
               for(const [mode,w,h] of [['landscape',1800,1200],['square',1080,1080],['portrait',1080,1350]]){
                 await page.selectOption('#layout27',mode);
@@ -159,3 +220,4 @@ jobs:
             social.png
             hitter-*.png
             pitcher-*.png
+            catcher-personal.png

@@ -609,6 +609,26 @@
 .card27.detail27 .scoreBox {padding:10px 6px}
 .card27.detail27 .scoreBox .trendBadge {white-space:normal;overflow-wrap:anywhere;max-width:100%}
 
+
+.positionRankingControls27 {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.positionRankingControls27[hidden] {display:none}
+.positionRankings27 .rankingsTable {table-layout:fixed}
+.positionRankings27 .rankingsTable th,.positionRankings27 .rankingsTable td {overflow-wrap:anywhere;padding:11px 9px;vertical-align:middle}
+.positionRankings27 .rankingsTable th:nth-child(1),.positionRankings27 .rankingsTable th:nth-child(2) {width:9%}
+.positionRankings27 .rankingsTable th:nth-child(3) {width:17%}
+.positionRankings27 .rankingsTable th:nth-child(4) {width:6%}
+.positionRankings27 .rankingsTable th:nth-child(5) {width:8%}
+.positionRankings27 .rankingsTable th:nth-child(6) {width:13%}
+.positionRankings27 .rankingsTable th:nth-child(7) {width:12%}
+.positionRankings27 .rankingsTable th:nth-child(8),.positionRankings27 .rankingsTable th:nth-child(9) {width:13%}
+.positionRankings27 .positionRankValue27 {font-size:19px;font-weight:900;color:#c0d4ec;white-space:nowrap}
+.positionRankings27 .primaryRank27 {color:var(--gold);font-size:22px}
+.positionRankings27 .smallRank27 {font-size:12px;color:#b9c7db;font-weight:600;margin-top:4px}
+.positionRankings27 .tierBadge,.positionRankings27 .trendBadge {white-space:normal;max-width:100%;line-height:1.3}
+.positionRankings27 .rankingsHeader .scoreBox {min-width:125px;flex-shrink:0}
+.positionRankings27 .emptyRank27 {padding:28px;text-align:center;color:#c4d1df;font-size:16px;line-height:1.45}
+.positionRankings27 .rankingsFooter {gap:20px}
+
 </style>
 </head>
 <body>
@@ -617,7 +637,8 @@
     <div class="controls">
       <select id="typeSelect"><option value="Hitters">Hitters</option><option value="Pitchers">Pitchers</option></select>
       <select id="levelFilter"><option value="">All Levels</option><option value="DSL">DSL</option><option value="FCL">FCL</option><option value="A">A</option><option value="A+">A+</option><option value="AA">AA</option><option value="AAA">AAA</option></select>
-      <select id="viewSelect"><option value="cards">Social Card</option><option value="detail">Detailed Report</option><option value="rankings">Rankings</option><option value="compare">Compare</option><option value="batch">Batch Board</option></select>
+      <select id="viewSelect"><option value="cards">Social Card</option><option value="detail">Detailed Report</option><option value="rankings">Rankings</option><option value="positionRankings">Position Rankings</option><option value="compare">Compare</option><option value="batch">Batch Board</option></select>
+      <span id="positionRankingControls27" class="positionRankingControls27" hidden><label for="positionRankingSelect27">Position</label><select id="positionRankingSelect27" aria-label="Ranking position"></select><label for="positionRankingOrder27">Order</label><select id="positionRankingOrder27"><option value="personal">Personal position rank</option><option value="model">Model score</option></select><label for="positionRankingLimit27">Players</label><select id="positionRankingLimit27"><option value="all">All</option><option value="10">Top 10</option><option value="20">Top 20</option><option value="30">Top 30</option></select></span>
       <select id="batchSize" style="display:none;"><option value="10">Top 10</option><option value="30">Top 30</option><option value="all">All</option></select>
       <input id="playerSearch" type="text" placeholder="Search player...">
       <select id="playerSelect"></select><label for="layout27">Card layout</label><select id="layout27"><option value="landscape">Landscape</option><option value="square">Square</option><option value="portrait">Portrait</option></select>
@@ -852,12 +873,95 @@ document.addEventListener("DOMContentLoaded",loadHistory27);
 
     function applyLayout27(){const card=document.getElementById("playerCard");if(!card)return;const mode=card.classList.contains("detail27")?"detail":document.getElementById("layout27").value;card.dataset.layout=mode;if(mode!=="detail")updateSocialChart27(card,mode);for(const grid of card.querySelectorAll(".summaryGrid,.compactGrid,.rank27")){grid.style.setProperty("--items",Math.max(1,grid.children.length));if(!grid.children.length)grid.hidden=true;}const panels=card.querySelectorAll(".analysis27");for(const panel of panels){panel.style.setProperty("--items",Math.max(1,panel.children.length));}const stage=card.parentElement; if(stage)stage.style.setProperty("--card-preview-width",mode==="portrait"?"864px":mode==="square"?"1080px":"1440px");}
 document.getElementById("layout27").addEventListener("change",()=>{if(!exporting27)applyLayout27();});
+
+function positionKeys27(p){
+  const raw=String(p.Position??"").trim();
+  if(!present2027(raw)||/^(?:-|n\/?a|none|unknown)$/i.test(raw))return [];
+  return [...new Set(raw.toUpperCase().split(/[,/;|]+/).map(x=>x.trim()).filter(x=>x&&x!=="-"&&x!=="—"))];
+}
+function positionTitle27(key){
+  return ({"C":"Catcher","1B":"First Base","2B":"Second Base","3B":"Third Base","SS":"Shortstop","IF":"Infield","OF":"Outfield","LF":"Left Field","CF":"Center Field","RF":"Right Field","DH":"Designated Hitter","UTIL":"Utility","UT":"Utility","P":"Pitcher","SP":"Starting Pitcher","RP":"Relief Pitcher","LHP":"Left-Handed Pitcher","RHP":"Right-Handed Pitcher"}[key]||key);
+}
+function sheetPositionRank27(p,key){
+  if(!positionKeys27(p).includes(key))return null;
+  const raw=String(p.PositionRank??"").trim().toUpperCase();
+  if(!present2027(raw))return null;
+  const escaped=key.replace(/[.*+?^$(){}\[\]\\]/g,"\\function renderCurrentView(){");
+  for(const piece of raw.split(/[,/;|]+/).map(x=>x.trim())){
+    const match=piece.match(new RegExp("^"+escaped+"\\s*(?:#\\s*)?([1-9]\\d*)$"))||
+      piece.match(new RegExp("^#?\\s*([1-9]\\d*)\\s*"+escaped+"$"));
+    if(match)return Number(match[1]);
+  }
+  const bare=raw.match(/^#?\s*([1-9]\d*)$/);
+  return bare&&positionKeys27(p).length===1?Number(bare[1]):null;
+}
+function syncPositionRankingControls27(){
+  const wrap=document.getElementById("positionRankingControls27"),sel=document.getElementById("positionRankingSelect27");
+  const enabled=document.getElementById("viewSelect").value==="positionRankings";
+  wrap.hidden=!enabled;
+  for(const id of ["playerSelect","photoManager27","layout27","zipBtn"]){const el=document.getElementById(id);if(el)el.style.display=enabled?"none":"";}
+  const layoutLabel=document.querySelector('label[for="layout27"]');if(layoutLabel)layoutLabel.style.display=enabled?"none":"";
+  if(!enabled)return;
+  const previous=sel.value,positions=[...new Set(players.flatMap(positionKeys27))].sort((a,b)=>a.localeCompare(b));
+  sel.replaceChildren();
+  if(!positions.length){sel.add(new Option("No positions assigned",""));sel.disabled=true;return;}
+  sel.disabled=false;
+  for(const key of positions)sel.add(new Option(key===positionTitle27(key)?key:positionTitle27(key)+" ("+key+")",key));
+  sel.value=positions.includes(previous)?previous:positions[0];
+}
+function positionRankingRows27(key,order){
+  const pool=players.filter(p=>positionKeys27(p).includes(key));
+  const scored=pool.filter(p=>n(p["Final Score"])!==null);
+  const rows=filteredPlayers.filter(p=>positionKeys27(p).includes(key)).map(p=>{
+    const score=n(p["Final Score"]),personal=sheetPositionRank27(p,key);
+    const model=score===null?null:1+scored.filter(other=>n(other["Final Score"])>score).length;
+    return {p,score,personal,model};
+  });
+  rows.sort((a,b)=>{
+    const primary=order==="personal"?"personal":"model";
+    const ap=a[primary]??Infinity,bp=b[primary]??Infinity;
+    if(ap!==bp)return ap-bp;
+    const am=a.model??Infinity,bm=b.model??Infinity;
+    if(am!==bm)return am-bm;
+    return String(a.p.Name).localeCompare(String(b.p.Name));
+  });
+  return {rows,poolCount:pool.length};
+}
+function renderPositionRankings27(){
+  const key=document.getElementById("positionRankingSelect27").value,
+    order=document.getElementById("positionRankingOrder27").value,
+    limit=document.getElementById("positionRankingLimit27").value;
+  const {rows,poolCount}=positionRankingRows27(key,order);
+  const shown=limit==="all"?rows:rows.slice(0,Number(limit));
+  const label=positionTitle27(key),personal=order==="personal";
+  const level=document.getElementById("levelFilter").value,query=document.getElementById("playerSearch").value.trim();
+  const modeLabel=personal?"Personal position order":"Model score order";
+  const rowsHtml=shown.map(r=>{
+    const p=r.p,bc=bestConcern(p,currentType),name=parseRankName(safe(p.Name)).clean;
+    const rank=(v,isPrimary)=>'<span class="positionRankValue27'+(isPrimary?' primaryRank27':'')+'">'+(v===null?'—':'#'+v)+'</span>';
+    const top=n(p.Top60Rank);
+    return '<tr><td>'+rank(r.personal,personal)+'</td><td>'+rank(r.model,!personal)+'</td><td>'+esc27(name)+(top!==null&&top>0?'<div class="smallRank27">Personal Top 60 #'+esc27(top)+'</div>':'')+'</td><td>'+esc27(safe(p.Level))+'</td><td><span class="scorePill">'+esc27(fmt(p["Final Score"],2))+'</span></td><td>'+tierBadge(p["Final Score"],currentType)+'</td><td>'+trendBadge(p)+'</td><td>'+esc27(bc.best)+'</td><td>'+esc27(bc.concern)+'</td></tr>';
+  }).join("");
+  const empty=key?"No players match the current position, level and search filters.":"No positions are assigned on this tab yet. Fill in Position and PositionRank in the 2027 score book to generate this ranking.";
+  const title=key?label+" Rankings":"Position Rankings";
+  const foot=personal?"Personal rank from PositionRank · Model rank calculated within "+(key?label:"position")+" (all levels)":"Sorted by Final Score within "+(key?label:"position")+" · Personal ranks unchanged";
+  document.getElementById("cardArea").innerHTML=
+    '<div class="rankingsWrap positionRankings27" id="rankingsBoard" data-position="'+esc27(key)+'" data-position-order="'+esc27(order)+'">'+
+    '<div class="rankingsHeader"><div><h1>'+esc27(title)+'</h1><div class="sub">'+esc27(modeLabel+" · "+currentType+(level?" · "+level:"")+(query?" · Search: "+query:""))+'</div></div>'+
+    '<div class="scoreBox"><div class="k">Players shown</div><div class="v">'+shown.length+'</div><div class="s">of '+poolCount+' at position</div></div></div>'+
+    '<table class="rankingsTable"><thead><tr><th>Personal Pos. Rank</th><th>Model Pos. Rank</th><th>Player</th><th>Level</th><th>Score</th><th>Tier</th><th>Trend</th><th>Best Trait</th><th>Concern</th></tr></thead><tbody>'+
+    (rowsHtml||'<tr><td colspan="9" class="emptyRank27">'+esc27(empty)+'</td></tr>')+
+    '</tbody></table><div class="rankingsFooter"><div class="watermark">@BravesStatsFarm</div><div>'+esc27(foot)+' · Live Google Sheet feed</div></div></div>';
+}
+
 function renderCurrentView(){
       const view = document.getElementById('viewSelect').value;
       setCompareControls();
       setBatchControls();
-      document.getElementById("layout27").disabled=view==="detail";
-      if(view === 'rankings') renderRankings();
+      syncPositionRankingControls27();
+      document.getElementById("layout27").disabled=view==="detail"||view==="positionRankings";
+      if(view === 'positionRankings') renderPositionRankings27();
+      else if(view === 'rankings') renderRankings();
       else if(view === 'compare') renderCompare();
       else if(view === 'batch') renderBatchBoard();
       else {generateCard();applyLayout27();}
@@ -1067,7 +1171,7 @@ function renderCurrentView(){
     }
 
     function generateCard(){const p=filteredPlayers[Number(document.getElementById('playerSelect').value||0)];if(!p)return;currentType==='Pitchers'?generatePitcherCard(p):generateHitterCard(p);}
-    function renderPlayerOptions(term=''){const sel=document.getElementById('playerSelect');const sel2=document.getElementById('playerSelect2');const q=term.trim().toLowerCase();const level=(document.getElementById('levelFilter')||{value:''}).value;filteredPlayers=players.filter(p=>{const nameOk=safe(p.Name).toLowerCase().includes(q);const playerLevel=safe(p.Level).toLowerCase();const levelOk=!level || playerLevel===level.toLowerCase();return nameOk && levelOk;});sel.innerHTML='';sel2.innerHTML='';filteredPlayers.forEach((p,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=safe(p.Name);sel.appendChild(opt);const opt2=document.createElement('option');opt2.value=i;opt2.textContent=safe(p.Name);sel2.appendChild(opt2);});if(filteredPlayers.length>1)sel2.value='1';if(filteredPlayers.length)renderCurrentView();else document.getElementById('cardArea').innerHTML='';}
+    function renderPlayerOptions(term=''){const sel=document.getElementById('playerSelect');const sel2=document.getElementById('playerSelect2');const q=term.trim().toLowerCase();const level=(document.getElementById('levelFilter')||{value:''}).value;filteredPlayers=players.filter(p=>{const nameOk=safe(p.Name).toLowerCase().includes(q);const playerLevel=safe(p.Level).toLowerCase();const levelOk=!level || playerLevel===level.toLowerCase();return nameOk && levelOk;});sel.innerHTML='';sel2.innerHTML='';filteredPlayers.forEach((p,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent=safe(p.Name);sel.appendChild(opt);const opt2=document.createElement('option');opt2.value=i;opt2.textContent=safe(p.Name);sel2.appendChild(opt2);});if(filteredPlayers.length>1)sel2.value='1';if(filteredPlayers.length||document.getElementById('viewSelect').value==='positionRankings')renderCurrentView();else document.getElementById('cardArea').innerHTML='';}
     const exportSizes27={landscape:[1800,1200],square:[1080,1080],portrait:[1080,1350]};
     let exporting27=false;
     function exportName27(p,mode){return ("BravesStatsFarm-"+parseRankName(safe(p.Name)).clean+"-"+currentType+"-"+mode).replace(/[^a-zA-Z0-9_-]+/g,"-")+".png";}
@@ -1075,7 +1179,7 @@ function renderCurrentView(){
     async function capture27(card,mode){if(document.fonts)await document.fonts.ready;await readyImages27(card);const box=card.getBoundingClientRect();const social=!!mode&&card.classList.contains("social27");const w=Math.ceil(social?box.width:Math.max(card.scrollWidth,box.width)),h=Math.ceil(social?box.height:Math.max(card.scrollHeight,box.height));if(social&&(card.scrollWidth>w+2||card.scrollHeight>h+2||[...card.querySelectorAll(".compactGrid .panel,.analysis27 .panel")].some(el=>el.scrollHeight>el.clientHeight+2||el.scrollWidth>el.clientWidth+2)))throw Error("Card content exceeds the selected layout. Try another layout.");if(!w||!h)throw Error("Card has no measurable dimensions.");const size=exportSizes27[mode];const scale=size?Math.max(1,Math.min(3,Math.max(size[0]/w,size[1]/h)*1.5)):Math.min(2,Math.sqrt(24000000/(w*h)));const raw=await html2canvas(card,{scale,backgroundColor:"#0b1527",useCORS:true,allowTaint:false,width:w,height:h,windowWidth:Math.max(document.documentElement.clientWidth,w),imageTimeout:15000,logging:false});if(!size)return raw;const out=document.createElement("canvas");[out.width,out.height]=size;const ctx=out.getContext("2d");ctx.fillStyle="#0b1527";ctx.fillRect(0,0,...size);const fit=Math.min(size[0]/raw.width,size[1]/raw.height);const dw=raw.width*fit,dh=raw.height*fit;ctx.imageSmoothingQuality="high";ctx.drawImage(raw,(size[0]-dw)/2,(size[1]-dh)/2,dw,dh);raw.width=raw.height=1;return out;}
     function pngBlob27(canvas){return new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(Error("PNG encoding failed")),"image/png"));}
     function download27(blob,name){const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
-    async function exportPNG(){if(exporting27)return;const card=document.getElementById("playerCard")||document.getElementById("rankingsBoard")||document.getElementById("compareBoard")||document.getElementById("batchBoard");if(!card){setStatus("Generate a card or board first.");return;}exporting27=true;document.getElementById("pngBtn").disabled=true;try{const mode=card.id==="playerCard"&&!card.classList.contains("detail27")?document.getElementById("layout27").value:null;const p=filteredPlayers[Number(document.getElementById("playerSelect").value||0)];setStatus("Rendering PNG…");const canvas=await capture27(card,mode);const name=mode&&p?exportName27(p,mode):"BravesStatsFarm-"+card.id+".png";download27(await pngBlob27(canvas),name);setStatus("PNG prepared: "+canvas.width+" × "+canvas.height+" pixels.");}catch(e){setStatus("Export failed: "+e.message);}finally{exporting27=false;document.getElementById("pngBtn").disabled=false;}}
+    async function exportPNG(){if(exporting27)return;const card=document.getElementById("playerCard")||document.getElementById("rankingsBoard")||document.getElementById("compareBoard")||document.getElementById("batchBoard");if(!card){setStatus("Generate a card or board first.");return;}exporting27=true;document.getElementById("pngBtn").disabled=true;try{const mode=card.id==="playerCard"&&!card.classList.contains("detail27")?document.getElementById("layout27").value:null;const p=filteredPlayers[Number(document.getElementById("playerSelect").value||0)];setStatus("Rendering PNG…");const canvas=await capture27(card,mode);const name=mode&&p?exportName27(p,mode):card.classList.contains("positionRankings27")?("BravesStatsFarm-"+(card.dataset.position||"Position")+"-"+card.dataset.positionOrder+"-rankings.png").replace(/[^\w.-]+/g,"-"):"BravesStatsFarm-"+card.id+".png";download27(await pngBlob27(canvas),name);setStatus("PNG prepared: "+canvas.width+" × "+canvas.height+" pixels.");}catch(e){setStatus("Export failed: "+e.message);}finally{exporting27=false;document.getElementById("pngBtn").disabled=false;}}
     async function exportBatch27(){if(exporting27)return;if(typeof JSZip==="undefined"){setStatus("ZIP library unavailable. Reload and try again.");return;}const list=sortByScore(filteredPlayers.length?filteredPlayers:players);const limit=document.getElementById("batchSize").value;const selected=list.slice(0,limit==="all"?list.length:Number(limit));if(!selected.length){setStatus("No players to export.");return;}const mode=document.getElementById("layout27").value;const type=currentType;const area=document.getElementById("cardArea");const original=[...area.childNodes];const controls=[...document.querySelectorAll("button,select,input")].map(el=>[el,el.disabled]);exporting27=true;controls.forEach(([el])=>el.disabled=true);const zip=new JSZip();const errors=[];try{for(let i=0;i<selected.length;i++){const p=selected[i];setStatus("Rendering card "+(i+1)+" of "+selected.length+"…");try{render2027(p,type==="Pitchers",false);const canvas=await capture27(document.getElementById("playerCard"),mode);zip.file(String(i+1).padStart(3,"0")+"-"+exportName27(p,mode),await pngBlob27(canvas));canvas.width=canvas.height=1;}catch(e){errors.push(p.Name+": "+e.message);}}if(errors.length)zip.file("export-errors.txt",errors.join("\n"));if(errors.length===selected.length)throw Error("No cards exported. "+errors[0]);download27(await zip.generateAsync({type:"blob"}),"BravesStatsFarm-"+type+"-"+mode+".zip");setStatus("ZIP prepared: "+(selected.length-errors.length)+"/"+selected.length+" cards"+(errors.length?"; see export-errors.txt":"")+".");}catch(e){setStatus("Batch export failed: "+e.message);}finally{area.replaceChildren(...original);controls.forEach(([el,disabled])=>el.disabled=disabled);exporting27=false;}}
 
     async function loadSheet(type){currentType=type;setStatus(`Loading ${type} from live Google Sheet...`);try{const response=await fetch(BASE_SHEET+encodeURIComponent(type));if(!response.ok)throw Error("Sheet HTTP "+response.status);const text=await response.text();const rows=parseCSV(text);if(!rows.length)throw Error("Empty sheet");const headers=rows[0].map(cleanHeader);if(!headers.includes("Name")||!headers.includes("Final Score"))throw Error("Invalid sheet response");if(currentType!==type)return;players=rows.slice(1).map(r=>{const o={};headers.forEach((h,i)=>o[h]=(r[i]??'').trim());return o;}).filter(p=>safe(p.Name)!=='—');setStatus(`Loaded ${players.length} ${type.toLowerCase()} from live Google Sheet.`);renderPlayerOptions(document.getElementById('playerSearch').value);}catch(err){if(currentType===type){players=[];filteredPlayers=[];document.getElementById("cardArea").replaceChildren();setStatus(`Could not load ${type}. Check the sheet tab name and sharing settings.`);}}}
@@ -1084,6 +1188,7 @@ function renderCurrentView(){
     document.getElementById('pngBtn').addEventListener('click',exportPNG);
     document.getElementById('zipBtn').addEventListener('click',exportBatch27);
     document.getElementById('viewSelect').addEventListener('change',renderCurrentView);
+    for(const id of ['positionRankingSelect27','positionRankingOrder27','positionRankingLimit27'])document.getElementById(id).addEventListener('change',renderCurrentView);
     document.getElementById('batchSize').addEventListener('change',renderCurrentView);
     document.getElementById('playerSearch').addEventListener('input',e=>renderPlayerOptions(e.target.value));
     document.getElementById('levelFilter').addEventListener('change',()=>renderPlayerOptions(document.getElementById('playerSearch').value));
@@ -1105,7 +1210,7 @@ async function photoLoad(){const db=await photoStore();await new Promise((resolv
 async function photoSave(key,value){const db=await photoStore();await new Promise((resolve,reject)=>{const tx=db.transaction("photos","readwrite"),st=tx.objectStore("photos");value?st.put(value,key):st.delete(key);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();value?photoDB.set(key,value):photoDB.delete(key);}
 async function photoFile(file){if(!file||!/^image\/(png|jpeg|webp|gif)$/.test(file.type)||file.size>20000000)throw Error("Choose a PNG, JPEG, WebP or GIF under 20 MB.");const b=await createImageBitmap(file);const scale=Math.min(1,1200/Math.max(b.width,b.height)),c=document.createElement("canvas");c.width=Math.max(1,Math.round(b.width*scale));c.height=Math.max(1,Math.round(b.height*scale));c.getContext("2d").drawImage(b,0,0,c.width,c.height);b.close();return c.toDataURL("image/png");}
 function openPhotoManager(){const p=filteredPlayers[Number(document.getElementById("playerSelect").value)];if(!p){setStatus("Select a player first.");return;}const d=document.createElement("dialog");d.style.cssText="width:min(92vw,460px);max-height:90vh;overflow:auto;padding:16px;border-radius:12px;color:#172033;background:#fff";d.innerHTML='<h2>Photo Manager</h2><p id="pmName"></p><div id="pmPreview" style="width:180px;height:180px;overflow:hidden;background:#e2e8f0;margin:auto"></div><p><input id="pmFile" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></p><p><button id="pmPaste">Paste image</button></p><p><input id="pmURL" type="url" placeholder="HTTPS image URL" style="width:95%"><button id="pmUse">Use URL</button></p><label>Zoom <input id="pmZoom" type="range" min=".5" max="2.5" step=".05"></label><br><label>Horizontal <input id="pmX" type="range" min="-100" max="100"></label><br><label>Vertical <input id="pmY" type="range" min="-100" max="100"></label><br><label>Fit <select id="pmFit"><option>cover</option><option>contain</option></select></label><p id="pmStatus" role="status"></p><p><button id="pmSave">Save on this device</button> <button id="pmReset">Restore published photo</button> <button id="pmClose">Close</button></p><small>Local edits are not published. For permanent publication, send the image and player name through the connected update workflow.</small>';document.body.append(d);const q=id=>d.querySelector("#"+id);q("pmName").textContent=p.Name;let draft={...photoSettings(p)};q("pmZoom").value=draft.zoom;q("pmX").value=draft.x;q("pmY").value=draft.y;q("pmFit").value=draft.fit;const preview=()=>{draft.zoom=Number(q("pmZoom").value);draft.x=Number(q("pmX").value);draft.y=Number(q("pmY").value);draft.fit=q("pmFit").value;const old=photoDB.get(photoKey(p));photoDB.set(photoKey(p),draft);q("pmPreview").innerHTML=photoMarkup(p);old?photoDB.set(photoKey(p),old):photoDB.delete(photoKey(p));};const accept=async file=>{try{draft.url=await photoFile(file);preview();q("pmStatus").textContent="Image ready.";}catch(e){q("pmStatus").textContent=e.message;}};q("pmFile").onchange=e=>accept(e.target.files[0]);d.addEventListener("paste",e=>{const f=[...e.clipboardData.files].find(x=>x.type.startsWith("image/"));if(f){e.preventDefault();accept(f);}});q("pmPaste").onclick=async()=>{try{const items=await navigator.clipboard.read();for(const item of items){const t=item.types.find(t=>t.startsWith("image/"));if(t){await accept(await item.getType(t));return;}}throw Error("No image in clipboard.");}catch(e){q("pmStatus").textContent="Clipboard unavailable. Use the file picker or paste directly.";}};q("pmUse").onclick=()=>{const u=photoURL(q("pmURL").value);if(!u){q("pmStatus").textContent="Enter a valid HTTPS URL.";return;}draft.url=u;preview();};for(const id of ["pmZoom","pmX","pmY","pmFit"])q(id).oninput=preview;q("pmSave").onclick=async()=>{try{await photoSave(photoKey(p),{...draft});renderCurrentView();q("pmStatus").textContent="Saved on this device.";}catch(e){q("pmStatus").textContent="Save failed: "+e.message;}};q("pmReset").onclick=async()=>{try{await photoSave(photoKey(p),null);draft={...photoSettings(p)};q("pmZoom").value=draft.zoom;q("pmX").value=draft.x;q("pmY").value=draft.y;q("pmFit").value=draft.fit;preview();renderCurrentView();}catch(e){q("pmStatus").textContent=e.message;}};q("pmClose").onclick=()=>d.close();d.onclose=()=>d.remove();preview();d.showModal();}
-document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("playerSelect");if(select){const b=document.createElement("button");b.textContent="Photo Manager";b.type="button";b.onclick=openPhotoManager;select.insertAdjacentElement("afterend",b);}photoLoad().then(()=>{if(filteredPlayers.length&&!exporting27)renderCurrentView();}).catch(()=>setStatus("Local photo storage unavailable."));});
+document.addEventListener("DOMContentLoaded",()=>{const select=document.getElementById("playerSelect");if(select){const b=document.createElement("button");b.id="photoManager27";b.textContent="Photo Manager";b.type="button";b.onclick=openPhotoManager;select.insertAdjacentElement("afterend",b);}photoLoad().then(()=>{if(filteredPlayers.length&&!exporting27)renderCurrentView();}).catch(()=>setStatus("Local photo storage unavailable."));});
 
 </script>
 </body>
