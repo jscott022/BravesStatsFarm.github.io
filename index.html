@@ -638,7 +638,7 @@
       <select id="typeSelect"><option value="Hitters">Hitters</option><option value="Pitchers">Pitchers</option></select>
       <select id="levelFilter"><option value="">All Levels</option><option value="DSL">DSL</option><option value="FCL">FCL</option><option value="A">A</option><option value="A+">A+</option><option value="AA">AA</option><option value="AAA">AAA</option></select>
       <select id="viewSelect"><option value="cards">Social Card</option><option value="detail">Detailed Report</option><option value="rankings">Rankings</option><option value="positionRankings">Position Rankings</option><option value="compare">Compare</option><option value="batch">Batch Board</option></select>
-      <span id="positionRankingControls27" class="positionRankingControls27" hidden><label for="positionRankingSelect27">Position</label><select id="positionRankingSelect27" aria-label="Ranking position"></select><label for="positionRankingOrder27">Order</label><select id="positionRankingOrder27"><option value="personal">Personal position rank</option><option value="model">Model score</option></select><label for="positionRankingLimit27">Players</label><select id="positionRankingLimit27"><option value="all">All</option><option value="10">Top 10</option><option value="20">Top 20</option><option value="30">Top 30</option></select></span>
+      <span id="positionRankingControls27" class="positionRankingControls27" hidden><label for="positionRankingSelect27">Position</label><select id="positionRankingSelect27" aria-label="Ranking position"></select><label for="positionRankingOrder27">Order</label><select id="positionRankingOrder27"><option value="personal">Manual-priority position rank</option><option value="model">Model score</option></select><label for="positionRankingLimit27">Players</label><select id="positionRankingLimit27"><option value="all">All</option><option value="10">Top 10</option><option value="20">Top 20</option><option value="30">Top 30</option></select></span>
       <select id="batchSize" style="display:none;"><option value="10">Top 10</option><option value="30">Top 30</option><option value="all">All</option></select>
       <input id="playerSearch" type="text" placeholder="Search player...">
       <select id="playerSelect"></select><label for="layout27">Card layout</label><select id="layout27"><option value="landscape">Landscape</option><option value="square">Square</option><option value="portrait">Portrait</option></select>
@@ -808,7 +808,7 @@ function rankTiles27(p,pitch){
   const manual=manualPositionRank27(p),rank=[];
   if(num2027(p.Top60Rank)&&Number(p.Top60Rank)>0)rank.push('<div class="summaryCell"><div class="k">Personal rank</div><div class="v">#'+esc27(p.Top60Rank)+'</div></div>');
   if(num2027(p.ModelRank)&&Number(p.ModelRank)>0)rank.push('<div class="summaryCell"><div class="k">Model rank</div><div class="v">#'+esc27(p.ModelRank)+'</div>'+(modelRankMovement27(p)?'<div class="s">'+esc27(modelRankMovement27(p))+' vs prior</div>':'')+'</div>');
-  rank.push('<div class="summaryCell positionRank27" title="Manually entered personal positional rank"><div class="k">Position rank</div><div class="v'+(manual?'':' rankPending27')+'">'+(manual?esc27(manual):'Not set')+'</div>'+(manual&&present2027(p.Position)&&/^#\d+$/.test(manual)?'<div class="s">'+esc27(p.Position)+'</div>':'')+'</div>');
+  rank.push('<div class="summaryCell positionRank27" title="Position rank: manual override first, otherwise model score"><div class="k">Position rank</div><div class="v'+(manual?'':' rankPending27')+'">'+(manual?esc27(manual):'Not set')+'</div>'+(manual&&present2027(p.Position)&&/^#\d+$/.test(manual)?'<div class="s">'+esc27(p.Position)+'</div>':'')+'</div>');
   if(num2027(p.EvaluationConfidence))rank.push('<div class="summaryCell"><div class="k">Evaluation confidence</div><div class="v">'+esc27(p.EvaluationConfidence)+'%</div><div class="s">'+esc27(p.ConfidenceTier||"")+'</div></div>');
   else rank.push('<div class="summaryCell"><div class="k">Evaluation confidence</div><div class="s">Pending'+(pitch?' role assignment':'')+'</div></div>');
   return rank;
@@ -886,8 +886,8 @@ function sheetPositionRank27(p,key){
   if(!positionKeys27(p).includes(key))return null;
   const raw=String(p.PositionRank??"").trim().toUpperCase();
   if(!present2027(raw))return null;
-  const escaped=key.replace(/[.*+?^$(){}\[\]\\]/g,"\\function renderCurrentView(){");
-  for(const piece of raw.split(/[,/;|]+/).map(x=>x.trim())){
+  const escaped=key.replace(/[.*+?^$(){}\[\]\\]/g,"\\$&");
+  for(const piece of raw.split(/[·,/;|]+/).map(x=>x.trim())){
     const match=piece.match(new RegExp("^"+escaped+"\\s*(?:#\\s*)?([1-9]\\d*)$"))||
       piece.match(new RegExp("^#?\\s*([1-9]\\d*)\\s*"+escaped+"$"));
     if(match)return Number(match[1]);
@@ -911,10 +911,12 @@ function syncPositionRankingControls27(){
 }
 function positionRankingRows27(key,order){
   const pool=players.filter(p=>positionKeys27(p).includes(key));
-  const scored=pool.filter(p=>n(p["Final Score"])!==null);
+  // Use source sheet row order as the deterministic score-tie breaker.
+  const scored=pool.map((p,index)=>({p,index,score:n(p["Final Score"])})).filter(x=>x.score!==null).sort((a,b)=>b.score-a.score||a.index-b.index);
+  const modelRanks=new Map(scored.map((x,i)=>[x.p,i+1]));
   const rows=filteredPlayers.filter(p=>positionKeys27(p).includes(key)).map(p=>{
     const score=n(p["Final Score"]),personal=sheetPositionRank27(p,key);
-    const model=score===null?null:1+scored.filter(other=>n(other["Final Score"])>score).length;
+    const model=modelRanks.get(p)??null;
     return {p,score,personal,model};
   });
   rows.sort((a,b)=>{
@@ -935,21 +937,21 @@ function renderPositionRankings27(){
   const shown=limit==="all"?rows:rows.slice(0,Number(limit));
   const label=positionTitle27(key),personal=order==="personal";
   const level=document.getElementById("levelFilter").value,query=document.getElementById("playerSearch").value.trim();
-  const modeLabel=personal?"Personal position order":"Model score order";
+  const modeLabel=personal?"Manual-priority position order":"Model score order";
   const rowsHtml=shown.map(r=>{
     const p=r.p,bc=bestConcern(p,currentType),name=parseRankName(safe(p.Name)).clean;
     const rank=(v,isPrimary)=>'<span class="positionRankValue27'+(isPrimary?' primaryRank27':'')+'">'+(v===null?'—':'#'+v)+'</span>';
     const top=n(p.Top60Rank);
     return '<tr><td>'+rank(r.personal,personal)+'</td><td>'+rank(r.model,!personal)+'</td><td>'+esc27(name)+(top!==null&&top>0?'<div class="smallRank27">Personal Top 60 #'+esc27(top)+'</div>':'')+'</td><td>'+esc27(safe(p.Level))+'</td><td><span class="scorePill">'+esc27(fmt(p["Final Score"],2))+'</span></td><td>'+tierBadge(p["Final Score"],currentType)+'</td><td>'+trendBadge(p)+'</td><td>'+esc27(bc.best)+'</td><td>'+esc27(bc.concern)+'</td></tr>';
   }).join("");
-  const empty=key?"No players match the current position, level and search filters.":"No positions are assigned on this tab yet. Fill in Position and PositionRank in the 2027 score book to generate this ranking.";
+  const empty=key?"No players match the current position, level and search filters.":"No positions are assigned on this tab yet. Assign Position in the 2027 score book; enter an optional ManualPositionRank override.";
   const title=key?label+" Rankings":"Position Rankings";
-  const foot=personal?"Personal rank from PositionRank · Model rank calculated within "+(key?label:"position")+" (all levels)":"Sorted by Final Score within "+(key?label:"position")+" · Personal ranks unchanged";
+  const foot=personal?"Manual overrides first; open ranks filled by model score · Pure model rank within "+(key?label:"position")+" (all levels)":"Sorted by Final Score within "+(key?label:"position")+" · Manual-priority ranks shown separately";
   document.getElementById("cardArea").innerHTML=
     '<div class="rankingsWrap positionRankings27" id="rankingsBoard" data-position="'+esc27(key)+'" data-position-order="'+esc27(order)+'">'+
     '<div class="rankingsHeader"><div><h1>'+esc27(title)+'</h1><div class="sub">'+esc27(modeLabel+" · "+currentType+(level?" · "+level:"")+(query?" · Search: "+query:""))+'</div></div>'+
     '<div class="scoreBox"><div class="k">Players shown</div><div class="v">'+shown.length+'</div><div class="s">of '+poolCount+' at position</div></div></div>'+
-    '<table class="rankingsTable"><thead><tr><th>Personal Pos. Rank</th><th>Model Pos. Rank</th><th>Player</th><th>Level</th><th>Score</th><th>Tier</th><th>Trend</th><th>Best Trait</th><th>Concern</th></tr></thead><tbody>'+
+    '<table class="rankingsTable"><thead><tr><th>Position Rank</th><th>Model Pos. Rank</th><th>Player</th><th>Level</th><th>Score</th><th>Tier</th><th>Trend</th><th>Best Trait</th><th>Concern</th></tr></thead><tbody>'+
     (rowsHtml||'<tr><td colspan="9" class="emptyRank27">'+esc27(empty)+'</td></tr>')+
     '</tbody></table><div class="rankingsFooter"><div class="watermark">@BravesStatsFarm</div><div>'+esc27(foot)+' · Live Google Sheet feed</div></div></div>';
 }
